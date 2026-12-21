@@ -1,0 +1,38 @@
+# Shared dimensions and part definitions (mm).
+# x=0 left end of acrylic, y=0 acrylic front, z=0 underside of base.
+units("mm")
+W = 1848
+row_t = 9
+row_pitch = 16.6
+rows = 20
+bot_t = 6
+cav = 45
+top_t = 6
+zt = bot_t + cav + top_t
+zu = bot_t + cav
+stack = row_t + (rows - 1) * row_pitch
+ztop = zt + stack
+wall = 8
+zj = 222
+
+_m4 = cyl(2.2, 30)
+_m3y = cyl(1.7, 30, axis=y)
+_i4 = cyl(2.8, 12)
+_i3y = cyl(2, 16, axis=y)
+_m3x = cyl(1.7, 40, axis=x)
+
+# Uprights: s=1 left (x0=0), s=-1 right (x0=W)
+def f_lower(x0, s) = box(wall, 130, zt, at=(x0 - s * 5, 45, 0), z0=0) | add(box(wall, 86, zj - zt + 1, at=(x0 - s * 5, 43, 0), z0=zt - 1)) | add(box(4, 86, 21, at=(x0 - s * 7, 43, 0), z0=zj - 1)) | add(box(15, 117, 10, at=(x0 + s * 5.5, 45.5, 0), z0=zu - 10)) | add(box(15, 117, 10, at=(x0 + s * 5.5, 45.5, 0), z0=bot_t)) | cut(_i4, at=[(x0 + s * 6, 10, zu - 5), (x0 + s * 6, 55, zu - 5), (x0 + s * 6, 85, zu - 5), (x0 + s * 6, 10, bot_t + 5), (x0 + s * 6, 55, bot_t + 5), (x0 + s * 6, 85, bot_t + 5)]) | cut(_i3y, at=[(x0 + s * 6, 104, bot_t + 5), (x0 + s * 6, 104, zu - 5)]) | cut(_m3x, at=[(x0 - s * 5, 15, zj + 10), (x0 - s * 5, 71, zj + 10)])
+def f_upper(x0, s) = box(wall, 86, ztop - zj - 20.2, at=(x0 - s * 5, 43, 0), z0=zj + 20.2) | add(box(3.8, 86, 21, at=(x0 - s * 2.9, 43, 0), z0=zj + 0.2)) | cut(_m3x, at=[(x0 - s * 5, 15, zj + 10), (x0 - s * 5, 71, zj + 10)])
+
+# Rib: joins plate seams. Narrow neck clears stud nuts and LED slots.
+def f_flange(x, z) = box(40, 79, 10, at=(x, 26.5, 0), z0=z) | add(box(12, 30, 10, at=(x, 77, 0), z0=z)) | add(box(40, 16, 10, at=(x, 96, 0), z0=z))
+def f_rib(x) = f_flange(x, bot_t) | add(f_flange(x, zu - 10)) | add(box(12, 117, 27, at=(x, 45.5, 0), z0=bot_t + 9)) | cut(box(30, 60, 22, at=(x, 32, bot_t + 22.5))) | cut(_i4, at=[(x + 12 * (2 * (i % 2) - 1), 10 + 45 * (floor(i / 2) % 3) - 4 * floor((floor(i / 2) % 3) / 2), bot_t + 5 + 35 * floor(i / 6)) for i in range(12)]) | cut(_i3y, at=[(x - 6, 104, bot_t + 5), (x + 6, 104, bot_t + 5), (x - 6, 104, zu - 5), (x + 6, 104, zu - 5)])
+
+_slot = box(12, 3.4, 20)
+def f_tray(x) = box(160, 90, 3, at=(x, 42, 0), z0=bot_t) | cut(_slot, at=[(x + 18 * (i % 7 - 3), 42 + 12 * (floor(i / 7) - 3), 7) for i in range(49)]) | cut(cyl(1.7, 20), at=[(x - 74, 3, 7), (x + 74, 3, 7), (x - 74, 81, 7), (x + 74, 81, 7)])
+def f_io(x) = box(96, 3, 40, at=(x, 111.5, bot_t + 22.5)) | cut(_m3y, at=[(x - 44, 111, bot_t + 12.5), (x + 44, 111, bot_t + 12.5), (x - 44, 111, bot_t + 32.5), (x + 44, 111, bot_t + 32.5)]) | cut(cyl(6, 30, axis=y), at=[(x - 26, 111, bot_t + 22.5), (x - 8, 111, bot_t + 22.5)]) | cut(cyl(4, 30, axis=y, at=(x + 9, 111, bot_t + 22.5))) | cut(box(14, 30, 8, at=(x + 26, 111, bot_t + 22.5)))
+
+# Flat-cut pieces
+_led = box(16, 10, 30)
+_std = cyl(4.5, 30)

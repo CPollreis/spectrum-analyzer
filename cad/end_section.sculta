@@ -1,0 +1,85 @@
+# Left end of the frame, first 4 of 32 columns. x=0 acrylic end, y=0 acrylic front, z=0 bottom.
+units("mm")
+row_t = 9
+row_pitch = 16.6667
+rows = 20
+cols = 4
+L = 58 * cols - 4
+bot_t = 5
+cav = 45
+top_t = 9
+zt = bot_t + cav + top_t
+stack = row_t + (rows - 1) * row_pitch
+ztop = zt + stack
+wall = 8
+gap = 1
+zj = 222
+
+# Flat-cut parts
+_ledslot = box(16, 10, 30)
+_stud = cyl(4.5, 30)
+_m4 = cyl(2.2, 30)
+top_plate = box(L + gap, 130, top_t, at=((L - gap) / 2, 45, 0), z0=zt - top_t)
+  | cut(_ledslot, at=[(25 + 58 * i, 79.5, zt - 4) for i in range(cols)])
+  | cut(_stud, at=[(54 + 58 * i, 78, zt - 4) for i in range(cols - 1)])
+  | cut(_m4, at=[(6, 10, zt - 4), (6, 60, zt - 4)])
+  | mat("black_cut", color=(0.06, 0.06, 0.07), roughness=0.2)
+bottom_plate = box(L + gap, 130, bot_t, at=((L - gap) / 2, 45, 0), z0=0)
+  | cut(_m4, at=[(6, 10, 2), (6, 60, 2)])
+  | mat("black_cut", color=(0.06, 0.06, 0.07), roughness=0.2)
+front_strip = box(L + gap, 5, cav - 0.4, at=((L - gap) / 2, -17.5, 0), z0=bot_t + 0.2)
+  | mat("black_cut", color=(0.06, 0.06, 0.07), roughness=0.2)
+
+# Printed lower upright: closes the base end, then rises beside the acrylic
+_m3 = cyl(1.7, 40, axis=x)
+_ins = cyl(2.8, 14)
+upright_lower = box(wall, 130, zt, at=(-gap - wall / 2, 45, 0), z0=0)
+  | add(box(wall, 86, zj - zt + 1, at=(-gap - wall / 2, 43, 0), z0=zt - 1))
+  | add(box(wall / 2, 86, 21, at=(-gap - wall * 0.75, 43, 0), z0=zj - 1))
+  | add(box(15, 90, 10, at=(5.5, 35, 0), z0=zt - top_t - 10.2))
+  | add(box(15, 90, 10, at=(5.5, 35, 0), z0=bot_t + 0.2))
+  | cut(_ins, at=[(6, 10, zt - top_t - 5), (6, 60, zt - top_t - 5), (6, 10, bot_t + 5), (6, 60, bot_t + 5)])
+  | cut(_m3, at=[(-5, 15, zj + 10), (-5, 71, zj + 10)])
+  | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+upright_upper = box(wall, 86, ztop - zj - 20.2, at=(-gap - wall / 2, 43, 0), z0=zj + 20.2)
+  | add(box(wall / 2 - 0.2, 86, 21, at=(-gap - wall / 4 + 0.1, 43, 0), z0=zj + 0.2))
+  | cut(_m3, at=[(-5, 15, zj + 10), (-5, 71, zj + 10)])
+  | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+
+# Printed rib between base plates, clear of stud nuts and LED slots, with a wire window
+rib = box(10, 118, cav - 0.4, at=(155.5, 45, 0), z0=bot_t + 0.2)
+  | cut(box(20, 80, 25, at=(155.5, 45, 27.5)))
+  | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+
+# Printed electronics tray with universal slots
+_slot = box(12, 3.4, 20)
+tray = box(110, 90, 3, at=(82, 42, 0), z0=bot_t + 0.2)
+  | cut(_slot, at=[(82 + 18 * (i % 5 - 2), 42 + 12 * (floor(i / 5) - 3), 7) for i in range(35)])
+  | mat("tray", color=(0.2, 0.2, 0.22), roughness=0.75)
+
+# Printed spacers, one per stud between rows (589 on the full frame)
+_spacer = pipe(7, 4.4, row_pitch - row_t - 0.1)
+spacers = _spacer
+  | move(54, 78, zt + row_t + (row_pitch - row_t) / 2 + 0.05)
+  | array(cols - 1, step=(58, 0, 0))
+  | array(rows - 1, step=(0, 0, row_pitch))
+  | mat("spacer", color=(0.85, 0.85, 0.88), roughness=0.6)
+
+# Reference only, not printed
+acrylic = box(L, 75, row_t, at=(L / 2, 37.5, 0), z0=zt + 0.05)
+  | add(cyl(8, row_t, z0=zt + 0.05), at=[(54 + 58 * i, 78, 0) for i in range(cols - 1)])
+  | cut(box(8, 80, 30), at=[(54 + 58 * i, 26, zt + 4) for i in range(cols - 1)])
+  | cut(_stud, at=[(54 + 58 * i, 78, zt + 4) for i in range(cols - 1)])
+  | array(rows, step=(0, 0, row_pitch))
+  | mat("acrylic", color=(0.55, 0.85, 1.0, 0.45), roughness=0.1)
+studs = cyl(4, stack + 50, z0=zt - 30)
+  | move(54, 78, 0)
+  | array(cols - 1, step=(58, 0, 0))
+  | mat("steel", color=(0.7, 0.72, 0.75), metallic=0.9, roughness=0.3)
+clearance(upright_lower, upright_upper)
+clearance(upright_lower, top_plate)
+clearance(upright_lower, acrylic)
+clearance(rib, studs)
+clearance(tray, rib)
+clearance(tray, upright_lower)
+features(upright_lower)
