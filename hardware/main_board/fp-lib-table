@@ -1,0 +1,4 @@
+(fp_lib_table
+  (version 7)
+  (lib (name "spectrum_main")(type "KiCad")(uri "${KIPRJMOD}/spectrum_main.pretty")(options "")(descr "Teensy 4.1 sockets"))
+)

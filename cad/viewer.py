@@ -31,6 +31,7 @@ def mesh(T):
     e = [p for k, N in E.items() if len(N) == 2 and sum(x*y for x, y in zip(*N)) < .9 for p in k]
     return dict(tri=enc([p for t in T for p in t]), edge=enc(e))
 def pc(i, label, short="", **k): return dict(id=i, label=label, short=short, **k, **mesh(M[i]))
+low = lambda i: [min(p[k] for t in M[f"standoff_{i}"] for p in t) for k in range(3)]
 BK, GR = [.2, .22, .25, 1], [.3, .34, .4, 1]
 cut = lambda n, name, k, d: dict(name=name, tag="cut", how="6 mm MDF, painted black", c=BK, dark=1, d=d, sx=.12, pieces=[pc(f"{n}_{i+1}", f"{name} {i+1}", str(i+1), file=f"cut/{n}_{i+1}.dxf") for i in range(k)])
 PR = dict(tag="printed", how="3D printed", c=GR, dark=1)
@@ -39,6 +40,13 @@ G = [dict(name="Uprights", **PR, d=[0, 0, 0], sx=.12, pieces=[pc("upright_" + a,
      dict(name="Ribs", **PR, d=[0, 0, 0], sx=.12, pieces=[pc(f"rib_{i+1}", f"Rib {i+1} (all 7 identical)", str(i+1), qty=7, file="print/rib.stl") for i in range(7)]),
      dict(name="Electronics tray", **PR, d=[0, 0, -50], sx=.12, pieces=[pc("tray", "Electronics tray", file="print/tray.stl")]),
      dict(name="Connector plate", **PR, d=[0, 300, 0], sx=.12, pieces=[pc("io_plate", "Connector plate", file="print/io_plate.stl")]),
+     dict(name="Power plate", **PR, d=[0, 300, 0], sx=.12, pieces=[pc("power_plate", "Power plate", file="print/power_plate.stl")]),
+     dict(name="Trunk channel", **PR, d=[0, -60, 60], sx=.12, pieces=[pc("trunk_channel", "Trunk channel", file="print/trunk_channel.stl")]),
+     dict(name="Board standoffs", **PR, d=[0, 0, -60], sx=.12, pieces=[pc("standoff_1", "Board standoff", qty=36, file="print/standoff.stl", at=[[round(p - q, 3) for p, q in zip(low(i + 1), low(1))] for i in range(36)])]),
+     dict(name="Bay boards", tag="electronics", how="Simplified stand-in for hardware/bay_board", c=[.13, .5, .27, 1], d=[0, 0, 0], sx=.12, pieces=[pc(f"bay_{i+1}", f"Bay board {i+1}", str(i+1)) for i in range(8)]),
+     dict(name="Main board", tag="electronics", how="Simplified stand-in, part positions assumed", c=[.13, .5, .27, 1], d=[0, 0, 0], sx=.12, pieces=[pc("main_board", "Main board")]),
+     dict(name="Plugs and connectors", tag="electronics", how="Space reserved for plugs", c=[.72, .72, .75, 1], d=[0, 0, 0], sx=.12, pieces=[pc(n, n.replace("_", " ")) for n in [f"plug_{i+1}" for i in range(8)] + ["main_plugs", "jacks", "sb_a", "sb_b"]]),
+     dict(name="LED power trunks", tag="electronics", how="10 AWG pairs, 5 V", c=[.8, .15, .15, 1], d=[0, 0, 40], sx=.12, pieces=[pc(n, n.replace("_", " ")) for n in ["trunk_a1", "trunk_a2", "trunk_b1", "trunk_b2"]]),
      dict(name="Row spacers", tag="printed", how="3D printed", c=[.93, .6, .2, 1], ref=1, d=[0, 170, 330], pieces=[pc("spacer", "Row spacer", qty=589, file="print/spacer.stl", at=[[58*i, 0, round(pitch*j, 3)] for i in range(31) for j in range(19)])]),
      cut("top", "Top plate", 4, [0, 0, 110]), cut("bottom", "Bottom plate", 5, [0, 0, -140]), cut("front", "Front strip", 4, [0, -200, 0]), cut("back", "Back panel", 4, [0, 200, 0]),
      dict(name="Acrylic rows", tag="yours", how="Clear acrylic", c=[.45, .75, .95, .28], ref=1, d=[0, 0, 330], pieces=[pc("acrylic", "Acrylic row", qty=20, at=[[0, 0, round(pitch*j, 3)] for j in range(20)])]),

@@ -1,0 +1,5 @@
+(version 1)
+# Trunk and fuse carry 4.8 A: no thermal relief. D1 must take the fuse-blowing surge.
+(rule power_pads_solid
+  (constraint zone_connection solid)
+  (condition "A.memberOfFootprint('J_TRUNK1') || A.memberOfFootprint('F1') || A.memberOfFootprint('D1')"))

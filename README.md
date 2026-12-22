@@ -14,7 +14,7 @@ A physical audio spectrum analyzer built from stacked acrylic rows: 32 columns b
 | `cad/print/` | STL files for the 3D printed parts |
 | `cad/render/`, `cad/draft/` | Renders of the frame and early end-section drafts |
 | `reference/` | Acrylic row drawing and LED strip photos |
-| `hardware/` | KiCad schematic and PCB (not started yet) |
+| `hardware/` | KiCad projects for the main board and bay boards, with the design notes |
 
 ## Rebuild the CAD
 
