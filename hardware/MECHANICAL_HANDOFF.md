@@ -90,7 +90,7 @@ The plate can probably stay at 96 x 40, with `back_3` unchanged, if the chosen c
 - Add four M3 holes per board to `bottom_1` to `bottom_5`, on an 80 x 49 pattern.
 - Add standoffs 5 to 6 high. Solder pins stick out about 3.4 below the board, and anything over 8.4 breaks the 28 limit near the studs. At 6 high the total is 25.6.
 - Screw heads must not stick out under the base. Use countersinks or feet.
-- Keep the 7.5 A fuses reachable without dismantling the display.
+- Keep the 5 A bay fuses reachable without dismantling the display.
 
 ### 5. Cable routing
 - All cables between bays go through the 60 x 22 rib openings. The busiest is rib 5 (x = 1141.5): four network cables, one 10 AWG pair and the 12 thin wires for bay 5's columns. Check the fit, including a network plug passing through.

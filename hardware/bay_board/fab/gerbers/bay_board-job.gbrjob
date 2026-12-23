@@ -5,13 +5,13 @@
       "Application": "Pcbnew",
       "Version": "10.0.9"
     },
-    "CreationDate": "2026-12-21T19:26:33-05:00"
+    "CreationDate": "2026-12-22T21:04:45-05:00"
   },
   "GeneralSpecs": {
     "ProjectId": {
       "Name": "bay_board",
       "GUID": "6261795f-626f-4617-9264-2e6b69636164",
-      "Revision": "A"
+      "Revision": "B"
     },
     "Size": {
       "X": 90.1,

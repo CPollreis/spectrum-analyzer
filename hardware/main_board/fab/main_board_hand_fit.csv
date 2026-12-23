@@ -1,9 +1,12 @@
 Item,Designator,Footprint,LCSC Part #,MPN,Qty per board,Note
-1000uF 16V,C7,CP_Radial_D10.0mm_P5.00mm,C106707,ERZ1CM102G16OT,1,Through hole. Watch polarity
+100uF 25V,C7,CP_Radial_D6.3mm_P2.50mm,C47344175,ERG25V100M6X11,1,Through hole. Watch polarity
 RJ45 shielded jack,"J1,J2,J3,J4,J5,J6,J7,J8",RJ45_Amphenol_RJHSE538X,C464588,RJHSE5385,8,Through hole
 5V IN,J9,"TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal",C480516,1715721,1,Through hole
 JST XA 4-pin header (audio),J10,JST_XA_B04B-XASK-1_1x04_P2.50mm_Vertical,C264994,B04B-XASK-1(LF)(SN),1,Through hole
-JST PH 4-pin header (I2C),J11,JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical,C131334,B4B-PH-K-S(LF)(SN),1,Through hole
+JST PH 4-pin header (I2C),J11,JST_PH_B4B-PH-K_1x04_P2.00mm_Vertical,C131334,B4B-PH-K-S(LF)(SN),1,"Through hole. Pin 1 (SCL) is on the right, order matches STEMMA"
 "1x24 female socket, 8.5 mm, for Teensy 4.1",U7,Teensy41_Sockets_2x24,C41376163,HC-PM254-8.5H-1x24PZ,2,Two sockets make up U7
 Teensy 4.1,U7,,,TEENSY41,1,Buy from PJRC or a reseller. Cut VUSB-VIN before fitting
 "1x24 male pin header, 2.54 mm",U7,,,,2,"Solder to the Teensy, long pins down"
+"1x2 female socket, 8.5 mm (Teensy Program pads)",J12,PinSocket_1x02_P2.54mm_Vertical,C22373888,HC-PM254-8.5H-1x2PZ-02A,1,"Under the Teensy. Optional, only for the button"
+"1x2 male pin header, 2.54 mm",J12,,,,1,"Solder to the inner GND and Program holes of the Teensy, long pins down"
+JST PH 2-pin header (Program button),J13,JST_PH_B2B-PH-K_1x02_P2.00mm_Vertical,C131337,B2B-PH-K-S(LF)(SN),1,Through hole. Wire to a normally open push button

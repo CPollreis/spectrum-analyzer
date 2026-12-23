@@ -2,7 +2,7 @@
 # x=0 left end of acrylic, y=0 acrylic front, z=0 underside of base.
 units("mm")
 W = 1848
-row_t = 9
+row_t = 9          # set this to the measured average of the real rows, then rebuild: the spacers follow it
 row_pitch = 16.6
 rows = 20
 bot_t = 6
@@ -15,6 +15,13 @@ ztop = zt + stack
 wall = 8
 zj = 222
 
+# M8 studs: 360 long, held by a nut and washer under the top plate and a thin nut and washer on top of row 1.
+# The top end sticks out 11.6 above the stack, so an M8 dome nut (about 11.4 of thread) clamps on a 1.6 washer.
+stud_z = zu - 18
+washer_t = 1.6
+thin_nut_t = 4
+ring_t = row_pitch - row_t - washer_t - thin_nut_t   # printed ring that fills the rest of gap 0
+
 _m4 = cyl(2.2, 30)
 _m3y = cyl(1.7, 30, axis=y)
 _i4 = cyl(2.8, 12)
@@ -22,9 +29,19 @@ _i3y = cyl(2, 16, axis=y)
 _m3x = cyl(1.7, 40, axis=x)
 _tie = cyl(2.5, 40, axis=x)
 
+# Height of the middle of gap i between acrylic rows, and the gaps where the LED channels clip on (lower half, upper half)
+def gz(i) = zt + row_t + (row_pitch - row_t) / 2 + i * row_pitch
+ch_lo = [3, 8]   # not lower than 3, or the lower half cannot tilt out through the slot
+ch_hi = [11, 17]
+# The uprights stand 2 off the acrylic ends, room for it to grow when warm.
+# Pocket in the uprights for the outer fingers of the two end channels
+_snap = box(2.6, 4.3, 8)
+# Pocket 2 deep in the outside face for an M3 thin nut (1.8 thick), so the acrylic side pieces lie flat
+_nut3 = box(4, 5.7, 6.6)
+
 # Uprights: s=1 left (x0=0), s=-1 right (x0=W)
-def f_lower(x0, s) = box(wall, 130, zt, at=(x0 - s * 5, 45, 0), z0=0) | add(box(wall, 86, zj - zt + 1, at=(x0 - s * 5, 43, 0), z0=zt - 1)) | add(box(4, 86, 21, at=(x0 - s * 7, 43, 0), z0=zj - 1)) | add(box(15, 117, 10, at=(x0 + s * 5.5, 45.5, 0), z0=zu - 10)) | add(box(15, 117, 10, at=(x0 + s * 5.5, 45.5, 0), z0=bot_t)) | cut(_i4, at=[(x0 + s * 6, 10, zu - 5), (x0 + s * 6, 55, zu - 5), (x0 + s * 6, 85, zu - 5), (x0 + s * 6, 10, bot_t + 5), (x0 + s * 6, 55, bot_t + 5), (x0 + s * 6, 85, bot_t + 5)]) | cut(_i3y, at=[(x0 + s * 6, 104, bot_t + 5), (x0 + s * 6, 104, zu - 5)]) | cut(_m3x, at=[(x0 - s * 5, 15, zj + 10), (x0 - s * 5, 71, zj + 10)])
-def f_upper(x0, s) = box(wall, 86, ztop - zj - 20.2, at=(x0 - s * 5, 43, 0), z0=zj + 20.2) | add(box(3.8, 86, 21, at=(x0 - s * 2.9, 43, 0), z0=zj + 0.2)) | cut(_m3x, at=[(x0 - s * 5, 15, zj + 10), (x0 - s * 5, 71, zj + 10)])
+def f_lower(x0, s) = box(wall, 130, zt, at=(x0 - s * 5, 45, 0), z0=0) | add(box(wall - 1, 86, zj - zt, at=(x0 - s * 5.5, 43, 0), z0=zt)) | add(box(3.5, 86, 21, at=(x0 - s * 7.25, 43, 0), z0=zj - 1)) | add(box(15, 117, 10, at=(x0 + s * 5.5, 45.5, 0), z0=zu - 10)) | add(box(15, 117, 10, at=(x0 + s * 5.5, 45.5, 0), z0=bot_t)) | cut(_i4, at=[(x0 + s * 6, 10, zu - 5), (x0 + s * 6, 55, zu - 5), (x0 + s * 6, 85, zu - 5), (x0 + s * 6, 10, bot_t + 5), (x0 + s * 6, 55, bot_t + 5), (x0 + s * 6, 85, bot_t + 5)]) | cut(_i3y, at=[(x0 + s * 6, 104, bot_t + 5), (x0 + s * 6, 104, zu - 5)]) | cut(_m3x, at=[(x0 - s * 5, 15, zj + 10), (x0 - s * 5, 71, zj + 10)]) | cut(_snap, at=[(x0 - s * 2.3, 73.35, gz(i)) for i in ch_lo]) | cut(_nut3, at=[(x0 - s * 9, 15, zj + 10), (x0 - s * 9, 71, zj + 10)])
+def f_upper(x0, s) = box(wall - 1, 86, ztop - zj - 20.2, at=(x0 - s * 5.5, 43, 0), z0=zj + 20.2) | add(box(3.3, 86, 21, at=(x0 - s * 3.65, 43, 0), z0=zj + 0.2)) | cut(_m3x, at=[(x0 - s * 5, 15, zj + 10), (x0 - s * 5, 71, zj + 10)]) | cut(_snap, at=[(x0 - s * 2.3, 73.35, gz(i)) for i in ch_hi])
 
 # Rib: 5 mm holes at y=-4 and y=68 are for cable ties holding the power trunks. Joins plate seams. Narrow neck clears stud nuts and LED slots.
 def f_flange(x, z) = box(40, 79, 10, at=(x, 26.5, 0), z0=z) | add(box(12, 30, 10, at=(x, 77, 0), z0=z)) | add(box(40, 16, 10, at=(x, 96, 0), z0=z))
@@ -34,31 +51,50 @@ _slot = box(12, 3.4, 20)
 ty = 32
 # Tray: the four slots under the main board holes are countersunk from below for flat-head M3
 def f_tray(x) = box(160, 90, 3, at=(x, ty, 0), z0=bot_t) | cut(_slot, at=[(x + 18 * (i % 7 - 3), ty + 12 * (floor(i / 7) - 3), 7) for i in range(49)]) | cut(cone(3.3, 1.6, 1.8), at=[(x + sx * 36, ty - 36, bot_t + 0.8) for sx in [-1, 1]]) | cut(cone(3.3, 1.6, 1.8), at=[(x + sx * 36, ty + 36, bot_t + 0.8) for sx in [-1, 1]]) | cut(cyl(1.7, 20), at=[(x - 74, ty - 39, 7), (x + 74, ty - 39, 7), (x - 74, ty + 39, 7), (x + 74, ty + 39, 7)])
-# I/O plate, 3 thick (1470G1 snaps into 0.76 to 3.4). Seen from inside, left to right:
-# 1470G1 power shell (knockout 31.7 x 25.4), micro-USB Adafruit 3258 (mounted from inside), two Neutrik NF2D-B.
-io_pw = -51.8
-io_usb = -18
-io_r1 = 22
-io_r2 = 55
-zc = bot_t + 22.5
-_rca = cyl(11.8, 30, axis=y)
-_rcs = cyl(1.6, 30, axis=y)
-def f_io(x) = box(166, 3, 40, at=(x, 111.5, zc)) | cut(_m3y, at=[(x - 78, 111, zc - 10), (x + 78, 111, zc - 10), (x - 78, 111, zc + 10), (x + 78, 111, zc + 10)]) | cut(box(31.8, 30, 25.5, at=(x + io_pw, 111, zc))) | cut(box(11.2, 30, 8, at=(x + io_usb, 111, zc))) | cut(_m3y, at=[(x + io_usb - 8.65, 111, zc), (x + io_usb + 8.65, 111, zc)]) | cut(_rca, at=[(x + io_r1, 111, zc), (x + io_r2, 111, zc)]) | cut(_rcs, at=[(x + io_r1 - 12, 111, zc + 9.5), (x + io_r1 + 12, 111, zc - 9.5), (x + io_r2 - 12, 111, zc + 9.5), (x + io_r2 + 12, 111, zc - 9.5)])
+# I/O grommet: lines the 41 x 14.5 slot in the floor of bay 5, behind the main board. Left to right: USB, audio L, audio R.
+# The opening is 10 wide so a micro-USB plug (10.6 x 8.5 at most) passes through. One cable tie for USB, one for the audio pair.
+gi_y = 91
+def f_grommet_io(x) = box(64, 23, 3, at=(x, gi_y, 0), z0=bot_t) | add(box(40.6, 14.1, bot_t + 1, at=(x, gi_y, 0), z0=0)) | add(box(48, 3, 10, at=(x, gi_y - 6.5, 0), z0=bot_t + 2)) | cut(box(35.2, 10, 40, at=(x, gi_y, 0))) | cut(extrude2d([(-5.75, -0.1), (5.75, -0.1), (5, 1.5), (-5, 1.5)], -17.6, 17.6) | rot(90, 0, 0) | rot(0, 0, 90) | move(x, gi_y, 0)) | cut(box(2.4, 20, 4.6), at=[(x + q, gi_y - 6.5, 13.4) for q in [-17.4, -9, 2, 17.4]]) | cut(cyl(1.7, 30), at=[(x - 27, gi_y, 6), (x + 27, gi_y, 6)])
 
-# Power plate, 5 thick, takes two Anderson SB50 (35.1 x 15.9 x 48) lying on a shelf.
-# Mating face sticks out 16 past the plate, so the plug (which overlaps 14.7) stays outside.
-# Screws go down through the housing into M3 heat-set inserts, 22.5 and 41.6 behind the mating face.
-sb_p = 24
-sb_f = 131
-sb_z = 22
-_i3 = cyl(2, 12)
-def f_label(t, x, z, h) = text3d(t, height=h, depth=1.6) | rot(90, 0, 180) | move(x, 114.2, z)
-def f_power(x) = box(120, 5, 40, at=(x, 112.5, zc)) | add(box(93, 27.5, 5.5, at=(x, 97.75, 0), z0=sb_z - 5.5)) | add(box(4, 27.5, 21.4, at=(x - 44.5, 97.75, 0), z0=sb_z - 5.5)) | add(box(4, 27.5, 21.4, at=(x + 44.5, 97.75, 0), z0=sb_z - 5.5)) | add(box(8, 27.5, 21.4, at=(x, 97.75, 0), z0=sb_z - 5.5)) | cut(_m3y, at=[(x - 55, 111, zc - 10), (x + 55, 111, zc - 10), (x - 55, 111, zc + 10), (x + 55, 111, zc + 10)]) | cut(box(36.1, 10, 16.9), at=[(x - sb_p, 113, sb_z + 8.45), (x + sb_p, 113, sb_z + 8.45)]) | cut(box(7.6, 2.3, 12), at=[(x - sb_p, 111.1, bot_t + 37.5), (x + sb_p, 111.1, bot_t + 37.5)]) | cut(_i3, at=[(x - sb_p, sb_f - 22.5, sb_z - 3), (x + sb_p, sb_f - 22.5, sb_z - 3), (x - sb_p, sb_f - 41.6, sb_z - 3), (x + sb_p, sb_f - 41.6, sb_z - 3)]) | cut(f_label("A: BAYS 1-4", x - sb_p, bot_t + 36.5, 4.4)) | cut(f_label("B: BAYS 5-8", x + sb_p, bot_t + 36.5, 4.4)) | cut(f_label("5 V DC", x - sb_p, bot_t + 8.5, 4.4)) | cut(f_label("5 V DC", x + sb_p, bot_t + 8.5, 4.4))
+# Cable grommet: lines the 16 x 41 slot in the floor of bay 4. All 5 V wires pass through it in one row, front to back B-, B+, feed+, feed-, A-, A+.
+# The long edges flare so the wires never bend over a corner. The upright comb takes one cable tie per group, so a pull stops there.
+# gr_w = wire positions from the grommet center.
+gr_y = 33
+def f_grommet(x) = box(28, 64, 3, at=(x, gr_y, 0), z0=bot_t) | add(box(15.6, 40.6, bot_t + 1, at=(x, gr_y, 0), z0=0)) | add(box(3, 48, 10, at=(x - 5.5, gr_y, 0), z0=bot_t + 2)) | cut(box(8, 35.2, 40, at=(x, gr_y, 0))) | cut(extrude2d([(-6, -0.1), (6, -0.1), (4, 2.5), (-4, 2.5)], -17.6, 17.6) | rot(90, 0, 0) | move(x, gr_y, 0)) | cut(box(20, 2.4, 4.6), at=[(x - 5.5, gr_y + q, 13.4) for q in [-19.6, -4.4, 4.4, 19.6]]) | cut(cyl(1.7, 30), at=[(x, gr_y - 27, 6), (x, gr_y + 27, 6)])
 
 # Trunk channel: carries trunk B over the main board. Its ends sit in the two rib openings and are cable tied there.
 def f_channel(x) = box(244, 14.6, 7.1, at=(x, 11, 0), z0=32.2) | cut(box(260, 11.4, 10, at=(x, 11, 0), z0=33.8))
 so = 5
 def f_standoff(x, y, z) = pipe(3.5, 1.7, so) | move(x, y, z + so / 2)
+
+# LED strip channels, two halves per column. x = column center, l and r = distance to the surface each side clips behind
+# (22 = stud spacer, 27 = upright). The strip presses in from the front under small lips, alternating left and right.
+strip_w = 9.5
+strip_t = 1.55    # over an LED, strip included (measured)
+pcb_t = 0.33      # bare strip (measured)
+led_pitch = 16.53
+grip = 1.0        # how far the fingers hook behind the spacer
+arm_t = 1.4       # spring thickness
+yw = 75.2         # front edge of the walls, 0.2 behind the acrylic
+yp = 75 + strip_t - pcb_t + 0.3   # front of the bare strip, LEDs stay 0.3 behind the acrylic
+yg = yp + pcb_t + 0.5   # floor behind each LED
+yr = yg + 1       # floor elsewhere, leaves room for factory splices
+yb = yr + 1.2     # back of the channel
+ci = strip_w / 2 + 0.35
+co = ci + 1.25
+def lz(n) = zt + row_t / 2 + (rows - 1) * (row_pitch - led_pitch) / 2 + n * led_pitch
+zs = lz(0) - led_pitch / 2   # bottom end of the strip, sits on a stop
+zmid = zt + row_t / 2 + 9.5 * row_pitch
+zcap = lz(rows - 1) + led_pitch / 2 + 1
+def f_chan(x, za, zb2) = box(2 * co, yb - yr, zb2 - za, at=(x, (yb + yr) / 2, 0), z0=za) | add(box(co - ci, yb - yw, zb2 - za, z0=za), at=[(x - (co + ci) / 2, (yb + yw) / 2, 0), (x + (co + ci) / 2, (yb + yw) / 2, 0)])
+def f_lips(x, a, b) = [box(1.4, 0.8, 3, at=(x + (1 - 2 * (n % 2)) * (ci - 0.2), yp - 0.4, lz(n))) for n in range(a, b)]
+def f_pads(x, a, b) = [box(2 * ci + 0.4, yr - yg + 0.2, 3, at=(x, (yr + yg) / 2 + 0.1, lz(n))) for n in range(a, b)]
+# One spring finger: arm along the back, then forward into the gap between two rows. The arm bends, so the finger can be thick.
+def f_fing(x, s, d, z) = extrude2d([(x + s * (co - 0.5), yb), (x + s * (d - 0.1), yb), (x + s * (d - 0.1), 75.6), (x + s * (d + grip), 74.2), (x + s * (d + grip), 73.6), (x + s * (d - 0.6), 72), (x + s * (d - 2.1), 72), (x + s * (d - 2.1), yb - arm_t - 1.2), (x + s * (d - 3.3), yb - arm_t), (x + s * (co - 0.5), yb - arm_t)], z - 2.5, z + 2.5)
+def f_clo(x, l, r) = f_chan(x, 49, zmid - 0.15) | add(f_lips(x, 0, 10)) | add(f_pads(x, 0, 10)) | add(box(2 * co, yb - yp, zs - 46, at=(x, (yb + yp) / 2, 0), z0=46)) | add(box(8, yb - yp, 8, at=(x, (yb + yp) / 2, 0), z0=39)) | add(box(2 * co, yb - yp, 3, at=(x, (yb + yp) / 2, 0), z0=37)) | add(box(4, yb - yw, 4, z0=zt + 0.02), at=[(x - 8, (yb + yw) / 2, 0), (x + 8, (yb + yw) / 2, 0)]) | add([f_fing(x, -1, l, gz(i)) for i in ch_lo]) | add([f_fing(x, 1, r, gz(i)) for i in ch_lo])
+def f_chi(x, l, r) = f_chan(x, zmid + 0.15, zcap + 1.2) | add(f_lips(x, 10, 20)) | add(f_pads(x, 10, 20)) | add(box(2 * co, yb - yw, 1.2, at=(x, (yb + yw) / 2, 0), z0=zcap)) | add([f_fing(x, -1, l, gz(i)) for i in ch_hi]) | add([f_fing(x, 1, r, gz(i)) for i in ch_hi])
+# Strip stand-in for fit checks
+def f_strip(x) = box(strip_w, pcb_t, rows * led_pitch - 0.1, at=(x, yp + 0.05 + pcb_t / 2, 0), z0=zs + 0.05) | add([box(5, strip_t - pcb_t + 0.1, 5, at=(x, yp + 0.1 - (strip_t - pcb_t) / 2, lz(n))) for n in range(rows)])
 
 # Electronics stand-ins for fit checks only. Bay board from hardware/bay_board, x0 = its left edge, rear edge at y = 58.
 zb = bot_t + so
@@ -68,9 +104,6 @@ def f_plug(x0) = box(14, 34, 14, at=(x0 + 18.6, 75.7, 0), z0=zb + 1.7)
 zm = bot_t + 3 + so
 def f_main(x) = box(128, 84, 1.6, at=(x, ty, 0), z0=zm) | cut(cyl(1.6, 60), at=[(x - 36, ty - 36, zm), (x + 36, ty - 36, zm), (x - 36, ty + 36, zm), (x + 36, ty + 36, zm)]) | add(box(18, 61.7, 15.7, at=(x - 4, 43.4, 0), z0=zm + 1.6 - 0.01)) | add(box(16, 16.6, 14.5, z0=zm + 1.59), at=[(x - 55.6, 62.3, 0), (x - 55.6, 42.1, 0), (x - 55.6, 21.9, 0), (x - 55.6, 1.7, 0)]) | add(box(16, 16.6, 14.5, z0=zm + 1.59), at=[(x + 55.6, 61.0, 0), (x + 55.6, 40.8, 0), (x + 55.6, 20.6, 0), (x + 55.6, 0.4, 0)]) | add(cyl(5, 18, at=(x - 4, -3.6, 0), z0=zm + 1.59)) | add(box(12.5, 6, 14, at=(x + 23.2, 69.4, 0), z0=zm + 1.59)) | add(box(10.1, 9.8, 13.8, at=(x - 26.55, 68.3, 0), z0=zm + 1.59)) | add(box(10, 5, 6, at=(x - 21.9, -5.6, 0), z0=zm + 1.59))
 def f_mplugs(x) = box(11, 15.8, 8, at=(x - 4, 82.8, 0), z0=zm + 10) | add(box(24, 14, 14, z0=zm + 1.7), at=[(x - 76.3, 62.3, 0), (x - 76.3, 42.1, 0), (x - 76.3, 21.9, 0), (x - 76.3, 1.7, 0)]) | add(box(24, 14, 14, z0=zm + 1.7), at=[(x + 76.3, 61.0, 0), (x + 76.3, 40.8, 0), (x + 76.3, 20.6, 0), (x + 76.3, 0.4, 0)])
-def f_rcj(x) = cyl(11.5, 8, axis=y, at=(x, 109, zc)) | add(cyl(7.5, 20, axis=y, at=(x, 96.8, zc))) | add(box(31, 2, 26, at=(x, 114.1, zc))) | add(cyl(11.5, 2, axis=y, at=(x, 113, zc)))
-def f_jacks(x) = f_rcj(x + io_r1) | add(f_rcj(x + io_r2)) | add(box(12.2, 26, 10, at=(x + io_usb, 96.9, zc))) | add(box(25.5, 4, 8.25, at=(x + io_usb, 107.9, zc))) | add(box(31, 20, 21.5, at=(x + io_pw, 103.6, zc))) | add(box(38.1, 1.8, 27.9, at=(x + io_pw, 114, zc))) | add(box(37.5, 8, 21.5, at=(x + io_pw, 105.5, zc)))
-def f_sb(x) = box(35.1, 48, 15.9, at=(x, sb_f - 24, 0), z0=sb_z + 0.05) | add(cyl(2.8, 3.2, z0=sb_z + 15.8), at=[(x, sb_f - 22.5, 0), (x, sb_f - 41.6, 0)])
 
 # Flat-cut pieces
 _led = box(16, 10, 30)

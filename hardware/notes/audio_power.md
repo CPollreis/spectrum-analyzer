@@ -12,12 +12,13 @@ Stock figures are LCSC/JLCPCB on 2026-12-21. "UNVERIFIED" means I found no prima
 | Contract fallback | PCM1808 (C55513, 41k in stock): works, fully specified in section 1.3 | Needs a clean 5 V analog rail, which we do not have |
 | Input divider | 12k / 22k, 22.5k load, clips at 4.5 Vrms at the RCA | Meets 20k and 2.7 Vrms |
 | ADC regulator | TPS7A2033PDBVR behind 4.7 ohm + 10 uF | As contract |
-| Main input | MF-MSMF110/16 PPTC, AO3401A reverse FET, SMAJ5.0A, SS14 to VIN | As contract |
-| Bay fuse | 7.5 A mini blade in Keystone 3568 | Confirmed |
+| Main input | TPS259470A e-fuse, SS14 to VIN | Replaced the PPTC, FET and TVS in rev B, 2026-12-22 |
+| Bay fuse | 5 A mini blade in Keystone 3568 | Changed from 7.5 A, 2026-12-22. Backup since rev B |
+| Bay e-fuse | TPS25974L, 5.0 A, latches off | Added in rev B, 2026-12-22 |
 | GND_SIG link | 2.2 ohm **in series with a 0.2 A PPTC**, both bypassed by 100 nF | Change |
 | Bay TVS | SMAJ5.0A after the fuse | Addition |
 | Supply | 5 V 40 A (MEAN WELL LRS-200-5), set to 5.10 V | New |
-| Firmware cap | 24 A total LED current | New |
+| Firmware cap | 24 A total LED current, 3.75 A per bay | New |
 
 ## 1. ADC
 
@@ -161,36 +162,41 @@ J_AUDIO.2 L_SH -+---- R3 12k ----+--------+-------------- C4 2.2uF ---- AIN_L_N 
 ## 3. Main board power
 
 ```
-J_PWR +5V -- F1 PPTC 1.1A -- Q1 AO3401A (reverse) -- +5V_MAIN --+-- D2 SMAJ5.0A to GND
-                                                                +-- C 1000uF, 10uF, 100nF
-                                                                +-- LED buffers (74AHCT125)
+J_PWR +5V -- U8 TPS259470A e-fuse ------------- +5V_MAIN --+
+                                                                +-- C 100uF, 10uF, 100nF
+                                                                +-- LED buffers (74AHCT541)
                                                                 +-- D3 SS14 ---- Teensy VIN (10uF + 100nF)
                                                                 +-- R 4.7 ohm -- U_LDO TPS7A2033 -- +3V3A
 ```
 
-- **Q1**: drain to the fuse, source to +5V_MAIN, gate to GND through 10k. The body diode then points toward the load. RDS(on) is 60 mohm max at 4.5 V gate drive, VGS max 12 V [7].
-- **F1**: hold 1.10 A, trip 2.20 A, 16 V, 0.04 to 0.21 ohm, 100 A max fault [8]. Holds 0.95 A at 40 C.
-- **D2**: SMAJ5.0A, breakdown 6.40 V min, clamp 9.2 V at 43.5 A [9]. It handles spikes and trips F1 on a 12 V miswire. It does not hold the rail under the 6 V rating of the Teensy regulator, so treat it as sacrificial.
-- **D3 / Teensy VIN**: allowed range is **3.6 to 5.5 V** [3]. Worst case: 5.0 - 0.11 (F1) - 0.03 (Q1) - 0.45 (D3) = 4.4 V. OK. D3 stops USB power feeding the LED rail, but it does not stop 5 V reaching the PC. **The VUSB-VIN trace must still be cut**, as PJRC states.
+- **U8 (rev B)**, calculated from the TPS25947 datasheet, not measured:
+  - R60 3.3k sets the limit near 1.0 A (about 0.85 to 1.15). C36 10 nF allows short peaks for about 8 ms. After a fault it retries every 0.11 s.
+  - R57 510k, R58 75k and R59 150k turn it on above about 3.9 V and shut it off above about 5.9 V (worst case 6.1 V).
+  - C37 3.3 nF slows the start, so the output capacitors charge gently.
+  - Input survives -15 to 28 V. R57 must stay at 350k or more for reversed input.
+  - 28 mohm typ, 45 max: about 0.02 V at 0.5 A.
+- **C7** was 1000 uF, now 100 uF. The larger value had no calculation behind it.
+- **D3 / Teensy VIN**: allowed range is **3.6 to 5.5 V** [3]. Worst case: 5.0 - 0.02 (U8) - 0.45 (D3) = 4.5 V. OK. D3 stops USB power feeding the LED rail, but it does not stop 5 V reaching the PC. **The VUSB-VIN trace must still be cut**, as PJRC states.
 - With the trace cut, the Teensy does not run from USB alone. The 5 V supply must be on to program it.
 - **TPS7A2033**: IN 1, GND 2, EN 3 (tie to IN), NC 4, OUT 5. Input 1.6 to 6.0 V, output capacitance 1 to 200 uF, PSRR 92 dB at 1 kHz [10]. I chose it over LP5907 because LP5907 allows only 10 uF at the output and the ADC needs more than 30 uF.
 - LDO input filter: 4.7 ohm with 10 uF, 3.4 kHz corner. Drop is 0.12 V at 25 mA, leaving about 1.4 V of headroom.
 - ADC current: 18 mA AVDD + 6.2 mA IOVDD typ [1].
 
-Load estimate on F1 (UNVERIFIED until measured): Teensy 100 mA, AHCT input current 32 x 1.5 mA = 48 mA max, cable charging about 15 mA, ADC 25 mA, display and encoder 50 mA. Total about 240 mA, design limit 500 mA.
+Load estimate on U8 (UNVERIFIED until measured): Teensy 100 mA, AHCT input current 32 x 1.5 mA = 48 mA max, cable charging about 15 mA, ADC 25 mA, display and encoder 50 mA. Total about 240 mA, design limit 500 mA.
 
 Decoupling: 100 nF at every buffer VCC pin, 10 uF per pair of buffers, 100 nF + 10 uF at each ADC supply pin.
 
 ## 4. Bay board
 
 ```
-J_TRUNK +5V -- F1 7.5A mini blade -- +5V_BAY --+-- D1 SMAJ5.0A to GND
+J_TRUNK +5V -- F1 5A mini blade -- +5V_FUSED (D1 SMAJ5.0A to GND) -- U2 e-fuse -- +5V_BAY --+
+                                               +-- D2 SS14 to GND, C7 10uF
                                                +-- C1 1000uF/16V, C2 10uF, C3 100nF
                                                +-- R 1k -- green LED -- GND
                                                +-- U1 74AHCT125 (100nF at pin 14)
                                                +-- J_COL1..4 pin 1
 
-RJ45 signal n -- U1 nA, with 10k to GND.  U1 nY -- 47 ohm -- J_COLn pin 2.  nOE all to GND.
+RJ45 signal n -- U1 nA, with 10k to GND.  U1 nY -- 100 ohm -- J_COLn pin 2.  nOE all to GND.
 RJ45 pins 2, 6, 4, 8 = GND_SIG -- 2.2 ohm -- PPTC 0.2A -- GND, with 100 nF from GND_SIG to GND.
 ```
 
@@ -203,10 +209,16 @@ RJ45 pins 2, 6, 4, 8 = GND_SIG -- 2.2 ohm -- PPTC 0.2A -- GND, with 100 nF from 
 
 U1 pin 7 is GND and pin 14 is VCC.
 
-- **Fuse confirmed.** 4.8 A is 64% of 7.5 A, under the usual 75% continuous guideline (guideline UNVERIFIED for this series). Listed values are 135 mV typ drop at rated current and 10.85 mohm, from distributor and search listings, so UNVERIFIED. That is about 86 mV at 4.8 A.
+- **Fuse changed to 5 A on 2026-12-22** (was 7.5 A). The Littelfuse 297 table lets a fuse carry 110% for at least 100 h and take up to 600 s at 135%, so a 7 A partial short may never open a 7.5 A fuse. A 5 A fuse opens within 600 s at 6.75 A. Full white is 4.8 A, 96% of 5 A, so firmware caps each bay at 3.75 A. Listed values are 129 mV drop at rated current and 17.75 mohm (LCSC), so about 67 to 97 mV at 3.75 A.
+- **E-fuse U2 (rev B).** Calculated from the TPS2597 datasheet, not measured:
+  - Trip current is about 5750 / R19. 1.15k gives 5.0 A, about 4.5 to 5.4 A.
+  - Trip delay is 1.52 V x C8 / 2 uA. 10 nF gives about 7.6 ms (4.7 to 11.6). A hard short trips near 10 A in about 0.55 us.
+  - R16, R17 and R18 turn it on above about 3.7 V and cut it off above about 5.8 V.
+  - C9 slows start-up to about 0.8 V/ms, so C1 charges at about 0.8 A.
+  - It adds 9.8 mohm typ, 18.3 max: 47 to 88 mV at 4.8 A.
 - **Receiver confirmed.** 74AHCT125: 4.5 to 5.5 V supply, VIH 2.0 V, VIL 0.8 V, inputs rated to 7 V absolute regardless of VCC, so a live data cable into an unpowered bay is safe [11]. 10k pulldown leaves inputs at a defined low with the cable out.
 - **WS2812B limits**: VDD 3.5 to 5.3 V, data high at least 0.7 VDD [12]. 3.3 V data would miss that at 5 V, so the 5 V buffer is required. Never set the supply above 5.3 V.
-- **Series resistor, 47 ohm at the bay output.** AHCT125 output resistance is at most about 55 ohm low and 88 ohm high (from VOL 0.44 V and VOH 3.8 V at 8 mA), so expect 25 to 40 ohm typ (UNVERIFIED). Use 75 ohm at the main board to reach the contract's 100 ohm total.
+- **Series resistor, 100 ohm at the bay output** (was 47 ohm until 2026-12-22)**.** AHCT125 output resistance is at most about 55 ohm low and 88 ohm high (from VOL 0.44 V and VOH 3.8 V at 8 mA), so expect 25 to 40 ohm typ (UNVERIFIED). Use 75 ohm at the main board to reach the contract's 100 ohm total.
 - **Bulk**: 1000 uF 16 V, 28 mohm, 10 x 16 mm. A 4.8 A step drops about 0.13 V across its ESR. All eight bays plus the main board present 9000 uF to the supply at start. LRS-200 publishes no capacitive load limit: UNVERIFIED, test the start-up.
 - **D1**: if the trunk is reversed, D1 conducts forward and opens the fuse instead of killing 80 LEDs. It may fail short, which is safe.
 
@@ -221,7 +233,7 @@ I = 0.048 x dT^0.44 x A^0.725 on outer layers, constant 0.024 for inner layers. 
 | 1.2 A | 0.39 mm | 1.0 mm | Column output: draw 2 mm |
 | 3 A | 1.4 mm | 3.6 mm | |
 | **5 A** | **2.8 mm** | **7.2 mm** | Bay trunk, fuse, bulk: draw **at least 6 mm**, pour where possible |
-| 7.5 A | 4.8 mm | 12.6 mm | Fuse rating, so a 6 mm trace survives until the fuse opens |
+| 7.5 A | 4.8 mm | 12.6 mm | Above the 5 A fuse rating, so a 6 mm trace survives until the fuse opens |
 
 Bay bottom layer: solid GND. Use no thermal relief on J_TRUNK and F1 pads, or at least four 1.5 mm spokes. For any 5 A layer change, use at least ten 0.3 mm vias.
 
@@ -241,8 +253,8 @@ Bay bottom layer: solid GND. Use no thermal relief on J_TRUNK and F1 pads, or at
 | Trunk A, bays 1 to 4 | 19.2 A | **25 A** ATO blade | 10 AWG, + and - |
 | Trunk B, bays 5 to 8 | 19.2 A | **25 A** ATO blade | 10 AWG, + and - |
 | Main board | 0.5 A | **3 A** blade | 18 AWG, own pair back to the supply |
-| Bay pigtail | 4.8 A | 7.5 A on the bay board | 14 AWG, **at most 150 mm** |
-| Column | 1.2 A | None beyond the bay fuse | 20 AWG |
+| Bay pigtail | 4.8 A | 5 A blade and 5 A e-fuse on the bay board | 14 AWG, **at most 150 mm** |
+| Column | 1.2 A | None beyond the bay fuse and e-fuse | 22 AWG (the JST SM plug takes 22 AWG at most) |
 
 - Use 25 A, not 30 A: the 14 AWG pigtail ahead of the bay fuse is protected only by the trunk fuse. Keep it short and sleeved.
 - Fuse holders go within 150 mm of the supply positive terminal.
@@ -259,11 +271,12 @@ Assumes entry at the I/O plate (x = 1025 mm, near bay 5), 1.0 m from supply to f
 | Trunk A to bay 1, 0.91 m tapering 19.2 / 14.4 / 9.6 / 4.8 A | 71 mV |
 | Pigtail, 150 mm at 4.8 A | 12 mV |
 | Bay fuse | 86 mV |
+| Bay e-fuse, worst case (rev B) | 88 mV |
 | Terminals and board (estimate) | 30 mV |
-| **At the bay 1 output** | **325 mV**, so 4.78 V from 5.10 V |
-| 20 AWG column lead, 0.4 m | 32 mV |
+| **At the bay 1 output** | **413 mV**, so 4.69 V from 5.10 V |
+| 22 AWG column lead, 0.4 m | 51 mV |
 
-- Under the 24 A cap spread evenly this falls to about 0.2 V. AHCT125 needs 4.5 V, so there is at least 0.25 V of margin at full white.
+- Under the 24 A cap spread evenly this falls to about 0.2 V. AHCT125 needs 4.5 V, so there is about 0.19 V of margin at full white.
 - Keep the supply within 1.5 m. Each extra metre costs 126 mV at full white.
 
 ### 5.4 Mains
@@ -295,12 +308,16 @@ Every symbol and footprint named here was checked in the installed KiCad 10 libr
 | R_I2C (x2) | 4.7k | 0603WAF4701T5E | C23162 | 0603 | Device:R | Resistor_SMD:R_0603_1608Metric |
 | R_FILT | 4.7 ohm 1% | 0603WAF470KT5E | C23164 | 0603 | Device:R | Resistor_SMD:R_0603_1608Metric |
 | J_PWR | 2-pole 5.08 mm | Phoenix 1715721 | C480516 | MKDS 1,5 | Connector:Screw_Terminal_01x02 | TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-2-5.08_1x02_P5.08mm_Horizontal |
-| F1 | PPTC 1.1 A 16 V | MF-MSMF110/16-2 | C210834 | 1812 | Device:Polyfuse | Fuse:Fuse_1812_4532Metric |
-| Q1 | P-FET | AO3401A | C15127 | SOT-23 | Transistor_FET:AO3401A | Package_TO_SOT_SMD:SOT-23 |
-| R_GATE, R_GPIO (x3) | 10k | 0603WAF1002T5E | C25804 | 0603 | Device:R | Resistor_SMD:R_0603_1608Metric |
-| D2 | TVS | SMAJ5.0A | C83329 | SMA | Diode:SMAJ5.0A | Diode_SMD:D_SMA |
+| U8 | E-fuse | TPS259470ARPWR | C3662799 | VQFN-HR-10 | spectrum_main:TPS259470A | spectrum_main:TPS25947_RPW0010A |
+| R57 | 510k 1% | 0603WAF5103T5E | C23192 | 0603 | Device:R | Resistor_SMD:R_0603_1608Metric |
+| R58 | 75k 1% | 0603WAF7502T5E | C23242 | 0603 | Device:R | Resistor_SMD:R_0603_1608Metric |
+| R59 | 150k 1% | 0603WAF1503T5E | C22807 | 0603 | Device:R | Resistor_SMD:R_0603_1608Metric |
+| R60 | 3.3k 1% | 0603WAF3301T5E | C22978 | 0603 | Device:R | Resistor_SMD:R_0603_1608Metric |
+| C36 | 10 nF 50 V | 0603B103K500NT | C57112 | 0603 | Device:C | Capacitor_SMD:C_0603_1608Metric |
+| C37 | 3.3 nF 50 V | CL10B332KB8NNNC | C1613 | 0603 | Device:C | Capacitor_SMD:C_0603_1608Metric |
+| R_GPIO (x4) | 10k | 0603WAF1002T5E | C25804 | 0603 | Device:R | Resistor_SMD:R_0603_1608Metric |
 | D3 | Schottky 1 A | SS14 | C2480 | SMA | Diode:SS14 | Diode_SMD:D_SMA |
-| C_BULK | 1000 uF 16 V | ERZ1CM102G16OT | C106707 | D10 x 16 | Device:C_Polarized | Capacitor_THT:CP_Radial_D10.0mm_P5.00mm |
+| C_BULK | 100 uF 25 V | ERG25V100M6X11 | C47344175 | D6.3 x 11 | Device:C_Polarized | Capacitor_THT:CP_Radial_D6.3mm_P2.50mm |
 
 ### 6.2 Bay board (one of eight)
 
@@ -308,20 +325,29 @@ Every symbol and footprint named here was checked in the installed KiCad 10 libr
 | --- | --- | --- | --- | --- | --- | --- |
 | J_TRUNK | 2-pole, 24 A, 12 AWG max | Phoenix 1711725 | C89120 | MKDS 3 | Connector:Screw_Terminal_01x02 | TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-3-2-5.08_1x02_P5.08mm_Horizontal |
 | F1 holder | Mini blade | Keystone 3568 | C5249699 | THT | Device:Fuse | Fuse:Fuseholder_Blade_Mini_Keystone_3568 |
-| F1 fuse | 7.5 A 32 V | 029707.5WXNV | C178942 | Mini blade | Not placed | None |
+| F1 fuse | 5 A 32 V | 0297005.WXNV | C151093 | Mini blade | Not placed | None |
 | D1 | TVS | SMAJ5.0A | C83329 | SMA | Diode:SMAJ5.0A | Diode_SMD:D_SMA |
 | C1 | 1000 uF 16 V | ERZ1CM102G16OT | C106707 | D10 x 16 | Device:C_Polarized | Capacitor_THT:CP_Radial_D10.0mm_P5.00mm |
-| C2 | 10 uF 25 V | CL21A106KAYNNNE | C15850 | 0805 | Device:C | Capacitor_SMD:C_0805_2012Metric |
-| C3, C4, C5 | 100 nF 50 V | CC0603KRX7R9BB104 | C14663 | 0603 | Device:C | Capacitor_SMD:C_0603_1608Metric |
+| C2, C7 | 10 uF 25 V | CL21A106KAYNNNE | C15850 | 0805 | Device:C | Capacitor_SMD:C_0805_2012Metric |
+| C3 to C6 | 100 nF 50 V | CC0603KRX7R9BB104 | C14663 | 0603 | Device:C | Capacitor_SMD:C_0603_1608Metric |
 | U1 | 74AHCT125 | SN74AHCT125DR | C155176 | SOIC-14 | 74xx:74AHCT125 | Package_SO:SOIC-14_3.9x8.7mm_P1.27mm |
 | J_DATA | RJ45, shielded, LEDs unused | RJHSE5385 | C464588 | THT | Connector:8P8C_LED_Shielded | Connector_RJ:RJ45_Amphenol_RJHSE538X |
 | J_COL1 to 4 | 3-pole 5.08 mm | Phoenix 1715734 | C480520 | MKDS 1,5 | Connector:Screw_Terminal_01x03 | TerminalBlock_Phoenix:TerminalBlock_Phoenix_MKDS-1,5-3-5.08_1x03_P5.08mm_Horizontal |
 | R1 to R4 | 10k | 0603WAF1002T5E | C25804 | 0603 | Device:R | Resistor_SMD:R_0603_1608Metric |
-| R5 to R8 | 47 ohm | 0603WAF470JT5E | C23182 | 0603 | Device:R | Resistor_SMD:R_0603_1608Metric |
+| R5 to R8 | 100 ohm | 0603WAF1000T5E | C22775 | 0603 | Device:R | Resistor_SMD:R_0603_1608Metric |
+| U2 | E-fuse | TPS25974LRPWR | C3662931 | VQFN-HR-10 | spectrum_bay:TPS25974L | spectrum_bay:TPS25974L_RPW0010A |
+| D2 | Schottky | SS14 | C2480 | SMA | Diode:SS14 | Diode_SMD:D_SMA |
+| C8 | 10 nF 50 V | 0603B103K500NT | C57112 | 0603 | Device:C | Capacitor_SMD:C_0603_1608Metric |
+| C9 | 3.3 nF 50 V | CL10B332KB8NNNC | C1613 | 0603 | Device:C | Capacitor_SMD:C_0603_1608Metric |
+| R16 | 330k 1% | 0603WAF3303T5E | C23137 | 0603 | Device:R | Resistor_SMD:R_0603_1608Metric |
+| R17 | 56k 1% | 0603WAF5602T5E | C23206 | 0603 | Device:R | Resistor_SMD:R_0603_1608Metric |
+| R18 | 100k 1% | 0603WAF1003T5E | C25803 | 0603 | Device:R | Resistor_SMD:R_0603_1608Metric |
+| R19 | 1.15k 1% | 0603WAF1151T5E | C22834 | 0603 | Device:R | Resistor_SMD:R_0603_1608Metric |
 | R9 | 2.2 ohm | AC1206FR-072R2L | C144499 | 1206 | Device:R | Resistor_SMD:R_1206_3216Metric |
 | F2 | PPTC 0.2 A | 1206L020YR | C207035 | 1206 | Device:Polyfuse | Fuse:Fuse_1206_3216Metric |
-| R10 | 1k | 0603WAF1001T5E | C21190 | 0603 | Device:R | Resistor_SMD:R_0603_1608Metric |
-| LED1 | Green | XL-1608UGC-04 | C965804 | 0603 | Device:LED | LED_SMD:LED_0603_1608Metric |
+| R10, R15 | 1k | 0603WAF1001T5E | C21190 | 0603 | Device:R | Resistor_SMD:R_0603_1608Metric |
+| LED1, LED2 | Green | XL-1608UGC-04 | C965804 | 0603 | Device:LED | LED_SMD:LED_0603_1608Metric |
+| LED3 | Red | KT-0603R | C2286 | 0603 | Device:LED | LED_SMD:LED_0603_1608Metric |
 
 - Use the same RJ45 on both boards: 16 needed, 956 in stock at 1.49 USD. On a shielded jack, tie SH to power GND on the main board only and leave it open on the bay board. Use unshielded cable. RJHSE5385 against the RJHSE538X footprint was matched by family name: check it against the Amphenol drawing.
 - Cheaper RJ45: HCTL HC-RJ45-5JA-1-6-Y (C3010544, 0.22 USD, 4038 in stock, unshielded). Its signal pads share the RJHSE538X geometry, but the post holes sit about 0.2 mm off, so it needs a **custom footprint**.

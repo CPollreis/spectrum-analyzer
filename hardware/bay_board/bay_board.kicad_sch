@@ -3,15 +3,397 @@
 	(generator "eeschema")
 	(generator_version "9.0")
 	(uuid "45642a9d-a879-58f2-9ff1-daf9c6dc5221")
-	(paper "A4")
+	(paper "A3")
 	(title_block
 		(title "Spectrum analyzer bay board")
-		(date "2026-12-21")
-		(rev "A")
+		(date "2026-12-22")
+		(rev "B")
 		(comment 1 "8 identical units, one per 4 LED columns")
 		(comment 2 "Contract: hardware/DESIGN.md")
 	)
 	(lib_symbols
+		(symbol "spectrum_bay:TPS25974L"
+			(pin_names (offset 1.016))
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "U" (at 0 17.78 0) (effects (font (size 1.27 1.27))))
+			(property "Value" "TPS25974L" (at 0 15.24 0) (effects (font (size 1.27 1.27))))
+			(property "Footprint" "spectrum_bay:TPS25974L_RPW0010A" (at 0 -20.32 0) (effects (font (size 1.27 1.27)) (hide yes)))
+			(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps2597.pdf" (at 0 -22.86 0) (effects (font (size 1.27 1.27)) (hide yes)))
+			(property "Description" "eFuse, 2.7 to 23 V, 7 A, 9.8 mohm, circuit breaker, latch-off, VQFN-HR-10 2x2 mm" (at 0 -25.4 0) (effects (font (size 1.27 1.27)) (hide yes)))
+			(symbol "TPS25974L_0_1"
+				(rectangle (start -10.16 13.97) (end 10.16 -13.97) (stroke (width 0.254) (type default)) (fill (type background)))
+			)
+			(symbol "TPS25974L_1_1"
+				(pin power_in line
+					(at -12.7 11.43 0)
+					(length 2.54)
+					(name "IN" (effects (font (size 1.27 1.27))))
+					(number "5" (effects (font (size 1.27 1.27))))
+				)
+				(pin input line
+					(at -12.7 1.27 0)
+					(length 2.54)
+					(name "EN/UVLO" (effects (font (size 1.27 1.27))))
+					(number "1" (effects (font (size 1.27 1.27))))
+				)
+				(pin input line
+					(at -12.7 -6.35 0)
+					(length 2.54)
+					(name "OVLO" (effects (font (size 1.27 1.27))))
+					(number "2" (effects (font (size 1.27 1.27))))
+				)
+				(pin power_out line
+					(at 12.7 11.43 180)
+					(length 2.54)
+					(name "OUT" (effects (font (size 1.27 1.27))))
+					(number "6" (effects (font (size 1.27 1.27))))
+				)
+				(pin open_collector line
+					(at 12.7 6.35 180)
+					(length 2.54)
+					(name "PG" (effects (font (size 1.27 1.27))))
+					(number "3" (effects (font (size 1.27 1.27))))
+				)
+				(pin input line
+					(at 12.7 3.81 180)
+					(length 2.54)
+					(name "PGTH" (effects (font (size 1.27 1.27))))
+					(number "4" (effects (font (size 1.27 1.27))))
+				)
+				(pin passive line
+					(at 12.7 -6.35 180)
+					(length 2.54)
+					(name "DVDT" (effects (font (size 1.27 1.27))))
+					(number "7" (effects (font (size 1.27 1.27))))
+				)
+				(pin passive line
+					(at 12.7 -8.89 180)
+					(length 2.54)
+					(name "ILM" (effects (font (size 1.27 1.27))))
+					(number "9" (effects (font (size 1.27 1.27))))
+				)
+				(pin passive line
+					(at 12.7 -11.43 180)
+					(length 2.54)
+					(name "ITIMER" (effects (font (size 1.27 1.27))))
+					(number "10" (effects (font (size 1.27 1.27))))
+				)
+				(pin power_in line
+					(at 0 -16.51 90)
+					(length 2.54)
+					(name "GND" (effects (font (size 1.27 1.27))))
+					(number "8" (effects (font (size 1.27 1.27))))
+				)
+			)
+		)
+		(symbol "Diode:SS14"
+	(pin_numbers
+		(hide yes)
+	)
+	(pin_names
+		(offset 1.016)
+		(hide yes)
+	)
+	(exclude_from_sim no)
+	(in_bom yes)
+	(on_board yes)
+	(in_pos_files yes)
+	(duplicate_pin_numbers_are_jumpers no)
+	(property "Reference" "D"
+		(at 0 2.54 0)
+		(show_name no)
+		(do_not_autoplace no)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Value" "SS14"
+		(at 0 -2.54 0)
+		(show_name no)
+		(do_not_autoplace no)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Footprint" "Diode_SMD:D_SMA"
+		(at 0 -4.445 0)
+		(show_name no)
+		(do_not_autoplace no)
+		(hide yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Datasheet" "https://www.vishay.com/docs/88746/ss12.pdf"
+		(at 0 0 0)
+		(show_name no)
+		(do_not_autoplace no)
+		(hide yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "Description" "40V 1A Schottky Diode, SMA"
+		(at 0 0 0)
+		(show_name no)
+		(do_not_autoplace no)
+		(hide yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "ki_keywords" "diode Schottky"
+		(at 0 0 0)
+		(show_name no)
+		(do_not_autoplace no)
+		(hide yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(property "ki_fp_filters" "D*SMA*"
+		(at 0 0 0)
+		(show_name no)
+		(do_not_autoplace no)
+		(hide yes)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+		)
+	)
+	(symbol "SS14_0_1"
+		(polyline
+			(pts
+				(xy -1.905 0.635)
+				(xy -1.905 1.27)
+				(xy -1.27 1.27)
+				(xy -1.27 -1.27)
+				(xy -0.635 -1.27)
+				(xy -0.635 -0.635)
+			)
+			(stroke
+				(width 0.254)
+				(type default)
+			)
+			(fill
+				(type none)
+			)
+		)
+		(polyline
+			(pts
+				(xy 1.27 1.27)
+				(xy 1.27 -1.27)
+				(xy -1.27 0)
+				(xy 1.27 1.27)
+			)
+			(stroke
+				(width 0.254)
+				(type default)
+			)
+			(fill
+				(type none)
+			)
+		)
+		(polyline
+			(pts
+				(xy 1.27 0)
+				(xy -1.27 0)
+			)
+			(stroke
+				(width 0)
+				(type default)
+			)
+			(fill
+				(type none)
+			)
+		)
+	)
+	(symbol "SS14_1_1"
+		(pin passive line
+			(at -3.81 0 0)
+			(length 2.54)
+			(name "K"
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(number "1"
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+		)
+		(pin passive line
+			(at 3.81 0 180)
+			(length 2.54)
+			(name "A"
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(number "2"
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+		)
+	)
+	(embedded_fonts no)
+)
+		(symbol "Connector:TestPoint_2Pole"
+			(pin_names
+				(offset 0.762)
+				(hide yes)
+			)
+			(exclude_from_sim no)
+			(in_bom yes)
+			(on_board yes)
+			(property "Reference" "TP"
+				(at 0 1.524 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Value" "TestPoint_2Pole"
+				(at 0 -1.778 0)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Footprint" ""
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Datasheet" ""
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "Description" "2-polar test point"
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_keywords" "point tp"
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(property "ki_fp_filters" "Pin* Test*"
+				(at 0 0 0)
+				(hide yes)
+				(effects
+					(font
+						(size 1.27 1.27)
+					)
+				)
+			)
+			(symbol "TestPoint_2Pole_0_1"
+				(circle
+					(center -1.778 0)
+					(radius 0.762)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(circle
+					(center 1.778 0)
+					(radius 0.762)
+					(stroke
+						(width 0)
+						(type default)
+					)
+					(fill
+						(type none)
+					)
+				)
+				(pin passive line
+					(at -5.08 0 0)
+					(length 2.54)
+					(name "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "1"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+				(pin passive line
+					(at 5.08 0 180)
+					(length 2.54)
+					(name "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+					(number "2"
+						(effects
+							(font
+								(size 1.27 1.27)
+							)
+						)
+					)
+				)
+			)
+			(embedded_fonts no)
+		)
 		(symbol "Connector:Screw_Terminal_01x02"
 			(pin_names
 				(offset 1.016)
@@ -3169,6 +3551,10 @@
 			(embedded_fonts no)
 		)
 	)
+	(text "BOARD NOTES" (exclude_from_sim no) (at 114.3 196 0) (effects (font (size 2 2) (bold yes)) (justify left top)) (uuid "fd9e9368-6294-488e-b01c-9e049aec95b0"))
+	(text "Moved here from the board silkscreen.\nTrunk: meter the 5V and GND polarity first, then fit F1 (5 A mini blade), then plug in the data cable.\nLED2 (OK) green: polarity correct. LED3 (REV) red: polarity reversed. LED1 (PWR): bay power on.\nE-fuse tripped: LED2 on, LED1 off. To reset it, turn 5 V off for 10 s.\nJ_DATA1 carries LED data. It is not Ethernet.\nTP1 is the ground point for a scope clip.\nWrite the bay number and its column numbers on each board by hand before mounting it." (exclude_from_sim no) (at 114.3 201 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "bf3b5850-66ae-4e96-b17a-af7d5a9e3f3f"))
+	(text "CAPACITORS AND D1" (exclude_from_sim no) (at 114.3 228 0) (effects (font (size 2 2) (bold yes)) (justify left top)) (uuid "e324b7f5-b5fc-4810-9f65-d85b2024dda9"))
+	(text "C1: bulk storage for 80 LEDs. 1000 uF is large, but U2 starts slowly, so charging it draws only about 0.8 A (calculated).\nC2, C3: C1's faster partners, on the same rail. C2 covers medium-speed load steps, C3 fast edges.\nC4: decoupling for U1, placed at pin 14.   C6: decoupling for U2's input.   C7: decoupling for U2's output.\nC5: bypasses R9 and F2 for fast signals. It is not a supply capacitor.\nD1: carries reversed current until F1 opens, because U2 does not block reversed 5 V. It sits before U2, so a long\novervoltage above about 6.4 V can destroy D1. U2 disconnects everything after it above about 5.8 V." (exclude_from_sim no) (at 114.3 233 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "a0987d71-69da-43e5-9d4c-3760f619e908"))
 	(text "POWER INPUT, FUSE, SURGE CLAMP AND BULK"
 		(exclude_from_sim no)
 		(at 12.7 14 0)
@@ -3301,7 +3687,7 @@
 				)
 			)
 		)
-		(property "Value" "7.5A mini blade"
+		(property "Value" "5A mini blade"
 			(at 58.42 24.58 90)
 			(effects
 				(font
@@ -4527,17 +4913,7 @@
 		)
 		(uuid "a10394fa-bc71-573b-a9da-9e1ce6a2c0b5")
 	)
-	(wire
-		(pts
-			(xy 73.66 30.48)
-			(xy 91.44 30.48)
-		)
-		(stroke
-			(width 0)
-			(type default)
-		)
-		(uuid "99bfc9d5-b926-596a-b630-394b3d21ef8f")
-	)
+	(wire (pts (xy 73.66 30.48) (xy 78.74 30.48)) (stroke (width 0) (type default)) (uuid "342bac5b-8e28-5ff9-9692-d4521e774630"))
 	(wire
 		(pts
 			(xy 91.44 30.48)
@@ -4604,7 +4980,7 @@
 		)
 		(uuid "9b419a89-04ef-5a50-a289-dc0b4ed1ce64")
 	)
-	(label "+5V_BAY"
+	(label "+5V_FUSED"
 		(at 63.5 30.48 0)
 		(effects
 			(font
@@ -4722,12 +5098,6 @@
 		(uuid "40c90141-bec2-576d-93da-e27dcca0312e")
 	)
 	(junction
-		(at 162.56 30.48)
-		(diameter 0)
-		(color 0 0 0 0)
-		(uuid "ce7cd350-240a-5b14-9b7b-dc0dafcd2cd3")
-	)
-	(junction
 		(at 177.8 30.48)
 		(diameter 0)
 		(color 0 0 0 0)
@@ -4771,7 +5141,7 @@
 	)
 	(symbol
 		(lib_id "power:PWR_FLAG")
-		(at 162.56 30.48 0)
+		(at 78.74 30.48 0)
 		(unit 1)
 		(exclude_from_sim no)
 		(in_bom yes)
@@ -4779,7 +5149,7 @@
 		(dnp no)
 		(uuid "73241e24-14bb-5cec-b7f9-a2accc515c29")
 		(property "Reference" "#FLG02"
-			(at 162.56 28.48 0)
+			(at 78.74 28.48 0)
 			(hide yes)
 			(effects
 				(font
@@ -4788,7 +5158,7 @@
 			)
 		)
 		(property "Value" "PWR_FLAG"
-			(at 162.56 26.67 0)
+			(at 78.74 26.67 0)
 			(effects
 				(font
 					(size 1.27 1.27)
@@ -4796,7 +5166,7 @@
 			)
 		)
 		(property "Footprint" ""
-			(at 162.56 30.48 0)
+			(at 78.74 30.48 0)
 			(hide yes)
 			(effects
 				(font
@@ -4805,7 +5175,7 @@
 			)
 		)
 		(property "Datasheet" ""
-			(at 162.56 30.48 0)
+			(at 78.74 30.48 0)
 			(hide yes)
 			(effects
 				(font
@@ -4814,7 +5184,7 @@
 			)
 		)
 		(property "Description" "Special symbol for telling ERC where power comes from"
-			(at 162.56 30.48 0)
+			(at 78.74 30.48 0)
 			(hide yes)
 			(effects
 				(font
@@ -5865,7 +6235,7 @@
 				)
 			)
 		)
-		(property "Value" "47"
+		(property "Value" "100"
 			(at 162.56 76.44 90)
 			(effects
 				(font
@@ -5882,7 +6252,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/product-detail/C23182.html"
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C22775.html"
 			(at 162.56 78.74 90)
 			(hide yes)
 			(effects
@@ -5900,7 +6270,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF470JT5E"
+		(property "MPN" "0603WAF1000T5E"
 			(at 162.56 78.74 90)
 			(hide yes)
 			(effects
@@ -5918,7 +6288,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C23182"
+		(property "LCSC" "C22775"
 			(at 162.56 78.74 90)
 			(hide yes)
 			(effects
@@ -6708,7 +7078,7 @@
 				)
 			)
 		)
-		(property "Value" "47"
+		(property "Value" "100"
 			(at 162.56 99.3 90)
 			(effects
 				(font
@@ -6725,7 +7095,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/product-detail/C23182.html"
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C22775.html"
 			(at 162.56 101.6 90)
 			(hide yes)
 			(effects
@@ -6743,7 +7113,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF470JT5E"
+		(property "MPN" "0603WAF1000T5E"
 			(at 162.56 101.6 90)
 			(hide yes)
 			(effects
@@ -6761,7 +7131,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C23182"
+		(property "LCSC" "C22775"
 			(at 162.56 101.6 90)
 			(hide yes)
 			(effects
@@ -7551,7 +7921,7 @@
 				)
 			)
 		)
-		(property "Value" "47"
+		(property "Value" "100"
 			(at 162.56 122.16 90)
 			(effects
 				(font
@@ -7568,7 +7938,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/product-detail/C23182.html"
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C22775.html"
 			(at 162.56 124.46 90)
 			(hide yes)
 			(effects
@@ -7586,7 +7956,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF470JT5E"
+		(property "MPN" "0603WAF1000T5E"
 			(at 162.56 124.46 90)
 			(hide yes)
 			(effects
@@ -7604,7 +7974,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C23182"
+		(property "LCSC" "C22775"
 			(at 162.56 124.46 90)
 			(hide yes)
 			(effects
@@ -8394,7 +8764,7 @@
 				)
 			)
 		)
-		(property "Value" "47"
+		(property "Value" "100"
 			(at 162.56 145.02 90)
 			(effects
 				(font
@@ -8411,7 +8781,7 @@
 				)
 			)
 		)
-		(property "Datasheet" "https://www.lcsc.com/product-detail/C23182.html"
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C22775.html"
 			(at 162.56 147.32 90)
 			(hide yes)
 			(effects
@@ -8429,7 +8799,7 @@
 				)
 			)
 		)
-		(property "MPN" "0603WAF470JT5E"
+		(property "MPN" "0603WAF1000T5E"
 			(at 162.56 147.32 90)
 			(hide yes)
 			(effects
@@ -8447,7 +8817,7 @@
 				)
 			)
 		)
-		(property "LCSC" "C23182"
+		(property "LCSC" "C22775"
 			(at 162.56 147.32 90)
 			(hide yes)
 			(effects
@@ -9494,6 +9864,918 @@
 			)
 		)
 	)
+	(symbol
+		(lib_id "Device:R")
+		(at 48.26 36.83 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "5b43d762-44a6-5bfe-8df5-83f25ec23b2d")
+		(property "Reference" "R15"
+			(at 51.46 35.56 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "1k"
+			(at 51.46 38.1 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric"
+			(at 48.26 36.83 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C21190.html"
+			(at 48.26 36.83 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Description" "Resistor"
+			(at 48.26 36.83 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "0603WAF1001T5E"
+			(at 48.26 36.83 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer" "UNI-ROYAL"
+			(at 48.26 36.83 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC" "C21190"
+			(at 48.26 36.83 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "1"
+			(uuid "c2833c89-15d6-5ff0-8c4d-897bf5787869")
+		)
+		(pin "2"
+			(uuid "8adf0126-142a-5e13-bc29-18294952cb03")
+		)
+		(instances
+			(project "bay_board"
+				(path "/45642a9d-a879-58f2-9ff1-daf9c6dc5221"
+					(reference "R15")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 48.26 48.26 90)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "143ed50b-6f20-557c-aafc-587b461b7359")
+		(property "Reference" "LED2"
+			(at 51.46 46.99 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Value" "Green"
+			(at 51.46 49.53 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(at 48.26 48.26 90)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C965804.html"
+			(at 48.26 48.26 90)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 48.26 48.26 90)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "MPN" "XL-1608UGC-04"
+			(at 48.26 48.26 90)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "Manufacturer" "XINGLIGHT"
+			(at 48.26 48.26 90)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(property "LCSC" "C965804"
+			(at 48.26 48.26 90)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify right)
+			)
+		)
+		(pin "1"
+			(uuid "5545be14-a69e-5233-9440-dff5c17dcb84")
+		)
+		(pin "2"
+			(uuid "7ae6ee59-bc48-5296-8536-a72f8c3097bc")
+		)
+		(instances
+			(project "bay_board"
+				(path "/45642a9d-a879-58f2-9ff1-daf9c6dc5221"
+					(reference "LED2")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "Device:LED")
+		(at 60.96 48.26 270)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "e781063b-45d5-5865-80c1-62fc1e848883")
+		(property "Reference" "LED3"
+			(at 64.16 46.99 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Value" "Red"
+			(at 64.16 49.53 90)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Footprint" "LED_SMD:LED_0603_1608Metric"
+			(at 60.96 48.26 90)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C2286.html"
+			(at 60.96 48.26 90)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Description" "Light emitting diode"
+			(at 60.96 48.26 90)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "MPN" "KT-0603R"
+			(at 60.96 48.26 90)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "Manufacturer" "Hubei KENTO Elec"
+			(at 60.96 48.26 90)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(property "LCSC" "C2286"
+			(at 60.96 48.26 90)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+				(justify left)
+			)
+		)
+		(pin "1"
+			(uuid "344a6fdb-30be-5a25-9cfe-0ae99f52ef39")
+		)
+		(pin "2"
+			(uuid "b3b9e1b2-ed18-5d77-9dd6-95b8b22a5518")
+		)
+		(instances
+			(project "bay_board"
+				(path "/45642a9d-a879-58f2-9ff1-daf9c6dc5221"
+					(reference "LED3")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 48.26 55.88 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "d0601ce9-581c-564a-9334-7bff26785348")
+		(property "Reference" "#PWR16"
+			(at 48.26 62.23 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 48.26 59.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 48.26 55.88 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 48.26 55.88 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 48.26 55.88 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "c77e8808-b265-5a30-8046-00179a04cb91")
+		)
+		(instances
+			(project "bay_board"
+				(path "/45642a9d-a879-58f2-9ff1-daf9c6dc5221"
+					(reference "#PWR16")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 60.96 55.88 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "8fd9feae-e941-5c29-927a-5fdd565dcb7a")
+		(property "Reference" "#PWR17"
+			(at 60.96 62.23 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 60.96 59.69 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 60.96 55.88 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 60.96 55.88 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 60.96 55.88 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "1a566806-3f55-5cd2-a791-9858c63452f9")
+		)
+		(instances
+			(project "bay_board"
+				(path "/45642a9d-a879-58f2-9ff1-daf9c6dc5221"
+					(reference "#PWR17")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(symbol
+		(lib_id "power:GND")
+		(at 40.64 190.5 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom yes)
+		(on_board yes)
+		(dnp no)
+		(uuid "ad0ca5a1-f626-5c4c-9c2f-e8af428dc699")
+		(property "Reference" "#PWR18"
+			(at 40.64 196.85 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND"
+			(at 40.64 194.31 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" ""
+			(at 40.64 190.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 40.64 190.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "Power symbol creates a global label with name \"GND\" , ground"
+			(at 40.64 190.5 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "d6d177c7-d7db-5696-a101-1f49e66bc286")
+		)
+		(instances
+			(project "bay_board"
+				(path "/45642a9d-a879-58f2-9ff1-daf9c6dc5221"
+					(reference "#PWR18")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire
+		(pts
+			(xy 48.26 30.48) (xy 48.26 33.02)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8f0ba1ce-5377-5701-be16-ac079da1e50f")
+	)
+	(junction
+		(at 48.26 30.48)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "7b0d8927-5d91-5ac1-afb2-6622a8fd19dd")
+	)
+	(wire
+		(pts
+			(xy 48.26 40.64) (xy 48.26 41.91)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "0652a95b-a0d6-545f-8861-fedd0e2f2c0a")
+	)
+	(wire
+		(pts
+			(xy 48.26 41.91) (xy 48.26 44.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "1ea0462e-a9c4-5b7f-9f31-3bd48b1828f4")
+	)
+	(junction
+		(at 48.26 41.91)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "d858641d-618b-53fc-805d-6b9b72420048")
+	)
+	(wire
+		(pts
+			(xy 48.26 41.91) (xy 60.96 41.91)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "fd0349cc-df9b-5d94-941f-6b26d8a09790")
+	)
+	(wire
+		(pts
+			(xy 60.96 41.91) (xy 60.96 44.45)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "8f8ed8ea-1b3f-5e3f-8d57-4813a8b7c1ae")
+	)
+	(label "TRUNK_LED"
+		(at 49.53 41.91 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left bottom)
+		)
+		(uuid "4ab87749-e8a8-59b3-ba82-720515bd8ab5")
+	)
+	(wire
+		(pts
+			(xy 48.26 52.07) (xy 48.26 55.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "e134216e-87c7-5a17-a273-2d2b3cf2e40c")
+	)
+	(wire
+		(pts
+			(xy 60.96 52.07) (xy 60.96 55.88)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "c5cc59e7-da58-549d-855e-64dd2b36122a")
+	)
+	(text "SCOPE GROUND LOOP"
+		(exclude_from_sim no)
+		(at 12.7 176 0)
+		(effects
+			(font
+				(size 2 2)
+				(bold yes)
+			)
+			(justify left top)
+		)
+		(uuid "edcb6ee9-01cd-52e5-a5f4-5e65c5a4b487")
+	)
+	(wire
+		(pts
+			(xy 25.4 187.96) (xy 22.86 187.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "41ac26db-c9f6-5dfe-bde1-6c0362a8af37")
+	)
+	(wire
+		(pts
+			(xy 22.86 187.96) (xy 22.86 190.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "d2cdcfb8-776e-52f7-8c49-66a898b9d7b0")
+	)
+	(wire
+		(pts
+			(xy 22.86 190.5) (xy 40.64 190.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "ead06c4d-387b-5392-883a-197fb0731ca9")
+	)
+	(wire
+		(pts
+			(xy 35.56 187.96) (xy 40.64 187.96)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "57c88378-46ba-54be-9ba4-cfd3f0455953")
+	)
+	(wire
+		(pts
+			(xy 40.64 187.96) (xy 40.64 190.5)
+		)
+		(stroke
+			(width 0)
+			(type default)
+		)
+		(uuid "5d4b21fc-33d9-5bc2-892f-fd6c329c4045")
+	)
+	(junction
+		(at 40.64 190.5)
+		(diameter 0)
+		(color 0 0 0 0)
+		(uuid "92774b06-c25c-5d93-96d6-4cde1e2a8ec4")
+	)
+	(text "LED2 green: trunk polarity correct. LED3 red: reversed, do not fit F1.\nBoth are before F1. Read them with the data cable unplugged, and still use a meter."
+		(exclude_from_sim no)
+		(at 92 14 0)
+		(effects
+			(font
+				(size 1.27 1.27)
+			)
+			(justify left top)
+		)
+		(uuid "d6c8af2e-130e-54a3-9e50-2c0e0815314b")
+	)
+	(symbol
+		(lib_id "Connector:TestPoint_2Pole")
+		(at 30.48 187.96 0)
+		(unit 1)
+		(exclude_from_sim no)
+		(in_bom no)
+		(on_board yes)
+		(dnp no)
+		(uuid "1e805e8e-ac78-564f-889d-2276b36bbc84")
+		(property "Reference" "TP1"
+			(at 30.48 183.76 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Value" "GND loop"
+			(at 30.48 192.16 0)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Footprint" "TestPoint:TestPoint_2Pads_Pitch5.08mm_Drill1.3mm"
+			(at 30.48 187.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Datasheet" ""
+			(at 30.48 187.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(property "Description" "2-polar test point"
+			(at 30.48 187.96 0)
+			(hide yes)
+			(effects
+				(font
+					(size 1.27 1.27)
+				)
+			)
+		)
+		(pin "1"
+			(uuid "3a04dafa-2cde-53c3-b9cb-011de03df63e")
+		)
+		(pin "2"
+			(uuid "9093a37e-4f8a-56f8-8704-dda51bd9c162")
+		)
+		(instances
+			(project "bay_board"
+				(path "/45642a9d-a879-58f2-9ff1-daf9c6dc5221"
+					(reference "TP1")
+					(unit 1)
+				)
+			)
+		)
+	)
+	(wire (pts (xy 83.82 30.48) (xy 91.44 30.48)) (stroke (width 0) (type default)) (uuid "98f34d9a-11fb-52ec-948f-260fc510c676"))
+	(label "+5V_BAY" (at 83.82 30.48 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "4d2de719-e49d-5191-804d-806a05f0bebe"))
+	(text "RESETTABLE E-FUSE" (exclude_from_sim no) (at 289.56 14 0) (effects (font (size 2 2) (bold yes)) (justify left top)) (uuid "f0b42a0a-4bf4-5bea-81db-863564d9a556"))
+	(label "+5V_FUSED" (at 289.56 30.48 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "e74d10d6-5c45-5d6c-8a33-7ff6afe45209"))
+	(wire (pts (xy 289.56 30.48) (xy 297.18 30.48)) (stroke (width 0) (type default)) (uuid "72afaf3e-7d94-5681-ab45-d598e33bba28"))
+	(wire (pts (xy 297.18 30.48) (xy 312.42 30.48)) (stroke (width 0) (type default)) (uuid "77883643-2d7c-5182-b16a-94aad96f36e1"))
+	(wire (pts (xy 312.42 30.48) (xy 335.28 30.48)) (stroke (width 0) (type default)) (uuid "423832dd-7316-562b-9158-c5ad7b90baef"))
+	(junction (at 297.18 30.48) (diameter 0) (color 0 0 0 0) (uuid "e674cc06-7993-588c-be89-c57934609765"))
+	(junction (at 312.42 30.48) (diameter 0) (color 0 0 0 0) (uuid "2ff482c2-7835-5dcf-95a0-8ebfc330e6ec"))
+	(wire (pts (xy 297.18 30.48) (xy 297.18 40.64)) (stroke (width 0) (type default)) (uuid "1940e9b3-24c5-5978-a098-64bd9c0868ac"))
+	(symbol (lib_id "Device:C") (at 297.18 44.45 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "e0503c42-d4a4-5963-97c4-685b1f3c0099")
+		(property "Reference" "C6" (at 300.38 43.18 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "100nF 50V" (at 300.38 45.720000000000006 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 297.18 44.45 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C14663.html" (at 297.18 44.45 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Description" "Ceramic capacitor" (at 297.18 44.45 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "MPN" "CC0603KRX7R9BB104" (at 297.18 44.45 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Manufacturer" "YAGEO" (at 297.18 44.45 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "LCSC" "C14663" (at 297.18 44.45 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(pin "1" (uuid "7bc6bba1-6246-5d8f-8ff3-5429abd1c98c"))
+		(pin "2" (uuid "5ba6f0c2-a998-5769-b0b1-7df9df1c7235"))
+		(instances (project "bay_board" (path "/45642a9d-a879-58f2-9ff1-daf9c6dc5221" (reference "C6") (unit 1)))))
+	(wire (pts (xy 297.18 48.26) (xy 297.18 58.42)) (stroke (width 0) (type default)) (uuid "ebc879d8-34b8-575d-b91e-fde438916d81"))
+	(symbol (lib_id "power:GND") (at 297.18 58.42 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "2cb0db98-5516-5115-a389-55d552969574") (property "Reference" "#PWR901" (at 297.18 64.77 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Value" "GND" (at 297.18 62.230000000000004 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 297.18 58.42 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 297.18 58.42 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 297.18 58.42 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "2ce76023-8d9e-51d4-9164-27d76c4cad98")) (instances (project "bay_board" (path "/45642a9d-a879-58f2-9ff1-daf9c6dc5221" (reference "#PWR901") (unit 1)))))
+	(wire (pts (xy 312.42 30.48) (xy 312.42 33.02)) (stroke (width 0) (type default)) (uuid "403bbb1d-cd07-555e-af35-3ecd9e6eb48b"))
+	(symbol (lib_id "Device:R") (at 312.42 36.83 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "9ca62353-a5c5-5e3d-b396-f1e10d66d141")
+		(property "Reference" "R16" (at 315.62 35.559999999999995 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "330k 1%" (at 315.62 38.1 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 312.42 36.83 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C23137.html" (at 312.42 36.83 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Description" "Resistor" (at 312.42 36.83 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "MPN" "0603WAF3303T5E" (at 312.42 36.83 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Manufacturer" "UNI-ROYAL" (at 312.42 36.83 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "LCSC" "C23137" (at 312.42 36.83 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(pin "1" (uuid "e5d6987d-c9d4-52b1-85ac-73b1a43d75db"))
+		(pin "2" (uuid "d69bacf7-74a6-57af-8b6b-a21d79bbc7fb"))
+		(instances (project "bay_board" (path "/45642a9d-a879-58f2-9ff1-daf9c6dc5221" (reference "R16") (unit 1)))))
+	(junction (at 312.42 40.64) (diameter 0) (color 0 0 0 0) (uuid "fdf5a531-e714-57f0-9981-0c0c209b956e"))
+	(wire (pts (xy 312.42 40.64) (xy 335.28 40.64)) (stroke (width 0) (type default)) (uuid "bcbef6e6-f7c3-5a84-8ca6-9ec3d9b96705"))
+	(symbol (lib_id "Device:R") (at 312.42 44.45 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "704d7448-3d28-54d5-9c4f-50dbdb747149")
+		(property "Reference" "R17" (at 315.62 43.18 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "56k 1%" (at 315.62 45.720000000000006 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 312.42 44.45 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C23206.html" (at 312.42 44.45 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Description" "Resistor" (at 312.42 44.45 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "MPN" "0603WAF5602T5E" (at 312.42 44.45 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Manufacturer" "UNI-ROYAL" (at 312.42 44.45 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "LCSC" "C23206" (at 312.42 44.45 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(pin "1" (uuid "630f6563-61ea-5e27-898d-90e68c6a32e8"))
+		(pin "2" (uuid "0a71b37f-c94c-5350-879b-26e153e312ba"))
+		(instances (project "bay_board" (path "/45642a9d-a879-58f2-9ff1-daf9c6dc5221" (reference "R17") (unit 1)))))
+	(junction (at 312.42 48.26) (diameter 0) (color 0 0 0 0) (uuid "ccb77ae0-b8f2-52c7-8bdc-ed03b208e114"))
+	(wire (pts (xy 312.42 48.26) (xy 335.28 48.26)) (stroke (width 0) (type default)) (uuid "0530ee78-e8cd-5c22-be37-784202dade37"))
+	(symbol (lib_id "Device:R") (at 312.42 52.07 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "2748accc-6fb5-578b-bf03-ba0f04d7f5e1")
+		(property "Reference" "R18" (at 315.62 50.8 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "100k 1%" (at 315.62 53.34 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 312.42 52.07 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C25803.html" (at 312.42 52.07 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Description" "Resistor" (at 312.42 52.07 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "MPN" "0603WAF1003T5E" (at 312.42 52.07 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Manufacturer" "UNI-ROYAL" (at 312.42 52.07 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "LCSC" "C25803" (at 312.42 52.07 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(pin "1" (uuid "b79b5343-5abf-50c9-ad5e-9a4cbcaaeafb"))
+		(pin "2" (uuid "7480fffe-9eff-5d43-b0fb-7a78088ca970"))
+		(instances (project "bay_board" (path "/45642a9d-a879-58f2-9ff1-daf9c6dc5221" (reference "R18") (unit 1)))))
+	(wire (pts (xy 312.42 55.88) (xy 312.42 58.42)) (stroke (width 0) (type default)) (uuid "68c4337a-b533-503c-ab3d-d13d3b258c0f"))
+	(symbol (lib_id "power:GND") (at 312.42 58.42 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "b9b08a56-9cef-5383-b9f2-33e489c44445") (property "Reference" "#PWR902" (at 312.42 64.77 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Value" "GND" (at 312.42 62.230000000000004 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 312.42 58.42 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 312.42 58.42 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 312.42 58.42 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "03174a0a-c6d0-5096-a9df-1538850ad9c3")) (instances (project "bay_board" (path "/45642a9d-a879-58f2-9ff1-daf9c6dc5221" (reference "#PWR902") (unit 1)))))
+	(symbol (lib_id "spectrum_bay:TPS25974L") (at 347.98 41.91 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "07bc60cb-951d-5293-abc7-cbf01ee2a542")
+		(property "Reference" "U2" (at 338.3 25.4 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "TPS25974L" (at 347.98 25.4 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "spectrum_bay:TPS25974L_RPW0010A" (at 347.98 41.91 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Datasheet" "https://www.ti.com/lit/ds/symlink/tps2597.pdf" (at 347.98 41.91 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Description" "eFuse, 7 A, latch-off" (at 347.98 41.91 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "MPN" "TPS25974LRPWR" (at 347.98 41.91 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Manufacturer" "Texas Instruments" (at 347.98 41.91 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "LCSC" "C3662931" (at 347.98 41.91 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(pin "1" (uuid "202f8758-eb0e-5b0b-beb5-ed4be3a6d343"))
+		(pin "2" (uuid "6c3b5553-6924-5881-aba5-6ec009d107b8"))
+		(pin "3" (uuid "a67eb737-ba80-53be-841a-7c22426c5168"))
+		(pin "4" (uuid "661449d8-e5f4-5f6f-be34-da784c570a29"))
+		(pin "5" (uuid "cf298ce7-4f45-58ff-8fc6-d9039a8b9564"))
+		(pin "6" (uuid "c7d69e2a-cab8-5356-9ba5-415a1ce18119"))
+		(pin "7" (uuid "f9f88fad-0d18-5ab0-84fd-cd0b80183536"))
+		(pin "8" (uuid "58e1a5fb-0c57-56c5-a2fd-18e6289ac17d"))
+		(pin "9" (uuid "4191f752-1792-50f4-84bf-3a05e68fc708"))
+		(pin "10" (uuid "5ba20345-2f34-55ef-a271-b8f68acadc2d"))
+		(instances (project "bay_board" (path "/45642a9d-a879-58f2-9ff1-daf9c6dc5221" (reference "U2") (unit 1)))))
+	(symbol (lib_id "power:GND") (at 347.98 58.42 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "c3ef8c87-bda2-5430-b2c6-342c87b9502b") (property "Reference" "#PWR903" (at 347.98 64.77 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Value" "GND" (at 347.98 62.230000000000004 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 347.98 58.42 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 347.98 58.42 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 347.98 58.42 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "24801f22-4f51-5bb3-af63-acbf4edb6be5")) (instances (project "bay_board" (path "/45642a9d-a879-58f2-9ff1-daf9c6dc5221" (reference "#PWR903") (unit 1)))))
+	(label "EFUSE_EN" (at 325.12 40.64 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "297fa482-50d8-529a-9eee-f67fda71c1a7"))
+	(label "EFUSE_OVLO" (at 323.85 48.26 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "2d7d928d-8f84-5e23-93df-421cba06a8ee"))
+	(no_connect (at 360.68 35.56) (uuid "2faf1955-885a-5475-8e59-32011988d0c3"))
+	(wire (pts (xy 360.68 38.1) (xy 365.76 38.1)) (stroke (width 0) (type default)) (uuid "3a804524-3ac1-51d4-b210-9251c6306752"))
+	(symbol (lib_id "power:GND") (at 365.76 38.1 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "c1794054-2c3c-5c6f-9fb3-0e242d97e098") (property "Reference" "#PWR904" (at 365.76 44.45 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Value" "GND" (at 365.76 41.910000000000004 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 365.76 38.1 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 365.76 38.1 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 365.76 38.1 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "98e6ff26-d9c3-5b8c-a7c6-160e6f3f0460")) (instances (project "bay_board" (path "/45642a9d-a879-58f2-9ff1-daf9c6dc5221" (reference "#PWR904") (unit 1)))))
+	(wire (pts (xy 360.68 53.34) (xy 365.76 53.34)) (stroke (width 0) (type default)) (uuid "f93b7b43-1a12-52d5-b1fe-926ba691f8d4"))
+	(wire (pts (xy 365.76 53.34) (xy 365.76 55.88)) (stroke (width 0) (type default)) (uuid "fa9c01e3-d609-5124-a63f-ca99332c98e2"))
+	(symbol (lib_id "Device:C") (at 365.76 59.69 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "e46147c0-5443-5b6d-b092-7c5e96da4248")
+		(property "Reference" "C8" (at 368.96 58.419999999999995 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "10nF 50V" (at 368.96 60.96 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 365.76 59.69 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C57112.html" (at 365.76 59.69 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Description" "Ceramic capacitor" (at 365.76 59.69 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "MPN" "0603B103K500NT" (at 365.76 59.69 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Manufacturer" "FH" (at 365.76 59.69 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "LCSC" "C57112" (at 365.76 59.69 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(pin "1" (uuid "6829c297-504b-58b5-bc12-bc2cf45aefae"))
+		(pin "2" (uuid "234a5ccf-afcf-5e02-b552-9bd6844d0e19"))
+		(instances (project "bay_board" (path "/45642a9d-a879-58f2-9ff1-daf9c6dc5221" (reference "C8") (unit 1)))))
+	(symbol (lib_id "power:GND") (at 365.76 63.5 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "f0d7b32b-b4f6-5994-a5d5-f5a3b14cf00d") (property "Reference" "#PWR905" (at 365.76 69.85 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Value" "GND" (at 365.76 67.31 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 365.76 63.5 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 365.76 63.5 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 365.76 63.5 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "b7695290-51f3-5ef9-b6b3-6d225fc80e5b")) (instances (project "bay_board" (path "/45642a9d-a879-58f2-9ff1-daf9c6dc5221" (reference "#PWR905") (unit 1)))))
+	(wire (pts (xy 360.68 50.8) (xy 379.73 50.8)) (stroke (width 0) (type default)) (uuid "8a0c92e3-6818-57b4-803e-62c7f37a6668"))
+	(wire (pts (xy 379.73 50.8) (xy 379.73 55.88)) (stroke (width 0) (type default)) (uuid "bd47f434-90a4-53cc-b3cd-f043dfd1be13"))
+	(symbol (lib_id "Device:R") (at 379.73 59.69 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "c29e0368-7487-5333-abc8-d6b48d48b0c2")
+		(property "Reference" "R19" (at 382.93 58.419999999999995 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "1.15k 1%" (at 382.93 60.96 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Resistor_SMD:R_0603_1608Metric" (at 379.73 59.69 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C22834.html" (at 379.73 59.69 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Description" "Resistor" (at 379.73 59.69 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "MPN" "0603WAF1151T5E" (at 379.73 59.69 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Manufacturer" "UNI-ROYAL" (at 379.73 59.69 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "LCSC" "C22834" (at 379.73 59.69 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(pin "1" (uuid "e00a29b6-5d9b-5e8b-b847-a11304887d33"))
+		(pin "2" (uuid "16472d3c-cdca-55b0-848f-a58e5e547f79"))
+		(instances (project "bay_board" (path "/45642a9d-a879-58f2-9ff1-daf9c6dc5221" (reference "R19") (unit 1)))))
+	(symbol (lib_id "power:GND") (at 379.73 63.5 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "4588133b-24d1-58d5-a6c9-5f8191a7b1da") (property "Reference" "#PWR906" (at 379.73 69.85 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Value" "GND" (at 379.73 67.31 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 379.73 63.5 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 379.73 63.5 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 379.73 63.5 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "e92486d1-6230-52ca-968f-8f426ef56bfc")) (instances (project "bay_board" (path "/45642a9d-a879-58f2-9ff1-daf9c6dc5221" (reference "#PWR906") (unit 1)))))
+	(wire (pts (xy 360.68 48.26) (xy 393.7 48.26)) (stroke (width 0) (type default)) (uuid "ef9f4fe0-a4cf-524e-8c36-c36fdd27fa91"))
+	(wire (pts (xy 393.7 48.26) (xy 393.7 55.88)) (stroke (width 0) (type default)) (uuid "10d73558-5e40-578b-bc32-1d5f769334e6"))
+	(symbol (lib_id "Device:C") (at 393.7 59.69 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "d4341c9e-bcab-53ec-a311-83c3c05e6158")
+		(property "Reference" "C9" (at 396.9 58.419999999999995 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "3.3nF 50V" (at 396.9 60.96 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Capacitor_SMD:C_0603_1608Metric" (at 393.7 59.69 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C1613.html" (at 393.7 59.69 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Description" "Ceramic capacitor" (at 393.7 59.69 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "MPN" "CL10B332KB8NNNC" (at 393.7 59.69 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Manufacturer" "Samsung" (at 393.7 59.69 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "LCSC" "C1613" (at 393.7 59.69 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(pin "1" (uuid "1a3f99b0-e8ce-5a6e-98a6-ac2c9aff4490"))
+		(pin "2" (uuid "d51715f2-b1bf-517d-ae4e-30c396dc8454"))
+		(instances (project "bay_board" (path "/45642a9d-a879-58f2-9ff1-daf9c6dc5221" (reference "C9") (unit 1)))))
+	(symbol (lib_id "power:GND") (at 393.7 63.5 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "e9ecd58e-6ed5-5cba-8093-66d836aeed8c") (property "Reference" "#PWR907" (at 393.7 69.85 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Value" "GND" (at 393.7 67.31 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 393.7 63.5 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 393.7 63.5 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 393.7 63.5 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "2b5b96f0-bfc6-5290-bd67-df9a14a9342b")) (instances (project "bay_board" (path "/45642a9d-a879-58f2-9ff1-daf9c6dc5221" (reference "#PWR907") (unit 1)))))
+	(label "EFUSE_DVDT" (at 367.03 48.26 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "eeebff33-8f35-59a9-b32d-fb9200632f3e"))
+	(label "EFUSE_ILM" (at 367.03 50.8 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "20b3c3a7-570b-5fb7-b2de-377487bb69d9"))
+	(wire (pts (xy 360.68 30.48) (xy 375.92 30.48)) (stroke (width 0) (type default)) (uuid "8e7f2212-c489-54a6-8d9d-c21e51486231"))
+	(wire (pts (xy 375.92 30.48) (xy 391.16 30.48)) (stroke (width 0) (type default)) (uuid "abdac06e-4ccd-5a68-89e8-a5364ea14952"))
+	(wire (pts (xy 391.16 30.48) (xy 396.24 30.48)) (stroke (width 0) (type default)) (uuid "dfc627cd-7de7-53be-abde-198078583a47"))
+	(junction (at 375.92 30.48) (diameter 0) (color 0 0 0 0) (uuid "88f4cae0-da2b-5d0a-9356-c750a2d824de"))
+	(junction (at 391.16 30.48) (diameter 0) (color 0 0 0 0) (uuid "9f771a94-fd31-5b7e-9246-4b4b9fe2835b"))
+	(label "+5V_BAY" (at 396.24 30.48 0) (effects (font (size 1.27 1.27)) (justify left bottom)) (uuid "7dc27dea-a43d-5655-9f3f-b91bb7730130"))
+	(symbol (lib_id "Device:C") (at 375.92 34.29 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "0a41096b-30c5-5ac4-9610-ee6181f0832a")
+		(property "Reference" "C7" (at 379.12 33.019999999999996 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "10uF 25V" (at 379.12 35.56 0) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Capacitor_SMD:C_0805_2012Metric" (at 375.92 34.29 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C15850.html" (at 375.92 34.29 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Description" "Ceramic capacitor" (at 375.92 34.29 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "MPN" "CL21A106KAYNNNE" (at 375.92 34.29 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Manufacturer" "Samsung" (at 375.92 34.29 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "LCSC" "C15850" (at 375.92 34.29 0) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(pin "1" (uuid "e5e88ed9-8359-522b-be6c-f7384ad695c2"))
+		(pin "2" (uuid "8ed135cc-bd3d-59b8-9c7e-01e87dac4449"))
+		(instances (project "bay_board" (path "/45642a9d-a879-58f2-9ff1-daf9c6dc5221" (reference "C7") (unit 1)))))
+	(symbol (lib_id "power:GND") (at 375.92 38.1 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "864bd25b-89d2-5c93-9fc8-12015b92d094") (property "Reference" "#PWR908" (at 375.92 44.45 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Value" "GND" (at 375.92 41.910000000000004 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 375.92 38.1 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 375.92 38.1 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 375.92 38.1 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "b33c4653-83ab-565b-822b-f11810e1a34b")) (instances (project "bay_board" (path "/45642a9d-a879-58f2-9ff1-daf9c6dc5221" (reference "#PWR908") (unit 1)))))
+	(symbol (lib_id "Diode:SS14") (at 391.16 34.29 270) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "5e06a814-e892-5e21-a9ff-146ab99968eb")
+		(property "Reference" "D2" (at 394.36 33.02 90) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Value" "SS14" (at 394.36 35.56 90) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Footprint" "Diode_SMD:D_SMA" (at 391.16 34.29 90) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Datasheet" "https://www.lcsc.com/product-detail/C2480.html" (at 391.16 34.29 90) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Description" "Schottky diode, 40 V, 1 A" (at 391.16 34.29 90) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "MPN" "SS14" (at 391.16 34.29 90) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "Manufacturer" "MDD" (at 391.16 34.29 90) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(property "LCSC" "C2480" (at 391.16 34.29 90) (hide yes) (effects (font (size 1.27 1.27)) (justify left)))
+		(pin "1" (uuid "47fddcdc-b18d-545a-a6b5-bf10d349cf5f"))
+		(pin "2" (uuid "46c9ff9e-54b0-5880-a064-ab63f05c9380"))
+		(instances (project "bay_board" (path "/45642a9d-a879-58f2-9ff1-daf9c6dc5221" (reference "D2") (unit 1)))))
+	(symbol (lib_id "power:GND") (at 391.16 38.1 0) (unit 1) (exclude_from_sim no) (in_bom yes) (on_board yes) (dnp no) (uuid "1db557b0-1ab8-59ba-af6e-b7119f2bd2da") (property "Reference" "#PWR909" (at 391.16 44.45 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Value" "GND" (at 391.16 41.910000000000004 0) (effects (font (size 1.27 1.27)))) (property "Footprint" "" (at 391.16 38.1 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Datasheet" "" (at 391.16 38.1 0) (hide yes) (effects (font (size 1.27 1.27)))) (property "Description" "" (at 391.16 38.1 0) (hide yes) (effects (font (size 1.27 1.27)))) (pin "1" (uuid "9bb09c39-4429-57b8-a371-ce93a4b788b1")) (instances (project "bay_board" (path "/45642a9d-a879-58f2-9ff1-daf9c6dc5221" (reference "#PWR909") (unit 1)))))
+	(text "Trips near 5.0 A (about 4.5 to 5.4 A) after about 8 ms, or in under 1 us on a hard short.\nStays off until 5 V is switched off and on. Tripped: LED2 on, LED1 off.\nR19 sets the trip current, 5750 / ohms. C8 sets the delay, long enough for LED flicker peaks.\nC9 slows start-up, so C1 charges at about 0.8 A.\nR16 to R18: turns on above 3.7 V, cuts off above 5.8 V.\nD2 absorbs negative spikes when the e-fuse cuts off.\nF1 stays as the backup, because a failed e-fuse can short.\nThe e-fuse does not block reversed 5 V. D1 and F1 do, so keep the meter check." (exclude_from_sim no) (at 289.56 74 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "0f69fd39-4db8-58fc-9480-1a609074910c"))
 	(sheet_instances
 		(path "/"
 			(page "1")

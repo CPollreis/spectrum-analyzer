@@ -1,0 +1,80 @@
+# Riser and supply box layout E: approved by Caleb 2026-12-22. Box: do not cut before the dry fit.
+# Same coordinates as the frame (z = 0 is the frame underside).
+# Used by viewer.py and riser_check.py only. Nothing here is cut or printed from these files.
+rs = -106          # shelf top: 3 pad + 100 block + 3 pad under the frame
+wallp = 175        # wall face. Shelf is 260 deep and the frame sits in its middle, 65 in front and 65 behind
+def f_blk(x) = box(38, 140, 100, at=(x, 50, 0), z0=rs + 3)
+def f_pad(x) = box(38, 130, 3, at=(x, 45, 0), z0=rs) | add(box(38, 130, 3, at=(x, 45, 0), z0=-3))
+riser_block_1 = f_blk(10) | cut(cyl(4, 50, axis=y), at=[(10, -20, -25), (10, -20, -80)]) | mat("riser_block_1", color=(0.72, 0.55, 0.36), roughness=0.6)
+riser_block_2 = f_blk(445.5) | cut(cyl(4, 50, axis=y), at=[(437, -20, -52)]) | mat("riser_block_2", color=(0.72, 0.55, 0.36), roughness=0.6)
+riser_block_3 = f_blk(909.5) | cut(cyl(4, 50, axis=y), at=[(898.5, -20, -25), (898.5, -20, -80), (920.5, -20, -25), (920.5, -20, -80)]) | mat("riser_block_3", color=(0.72, 0.55, 0.36), roughness=0.6)
+riser_block_4 = f_blk(1373.5) | cut(cyl(4, 50, axis=y), at=[(1382, -20, -52)]) | mat("riser_block_4", color=(0.72, 0.55, 0.36), roughness=0.6)
+riser_block_5 = f_blk(1838) | cut(cyl(4, 50, axis=y), at=[(1838, -20, -25), (1838, -20, -80)]) | mat("riser_block_5", color=(0.72, 0.55, 0.36), roughness=0.6)
+riser_pad_1 = f_pad(10) | mat("riser_pad_1", color=(0.2, 0.2, 0.22), roughness=0.6)
+riser_pad_2 = f_pad(445.5) | mat("riser_pad_2", color=(0.2, 0.2, 0.22), roughness=0.6)
+riser_pad_3 = f_pad(909.5) | mat("riser_pad_3", color=(0.2, 0.2, 0.22), roughness=0.6)
+riser_pad_4 = f_pad(1373.5) | mat("riser_pad_4", color=(0.2, 0.2, 0.22), roughness=0.6)
+riser_pad_5 = f_pad(1838) | mat("riser_pad_5", color=(0.2, 0.2, 0.22), roughness=0.6)
+# The front boards are the backing of the press-fit panels in skin_proposed.sculta. 8 mm holes, 25 deep, in the blocks take their pins.
+shelf = box(1900, 260, 50, at=(924, 45, 0), z0=rs - 50) | mat("shelf", color=(0.93, 0.93, 0.91), roughness=0.6)
+wall_back = box(1980, 10, 700, at=(924, wallp + 5, 0), z0=-250) | mat("wall_back", color=(0.8, 0.8, 0.76), roughness=0.6)
+# Layout E (hw): supply label up, pushed left, terminals facing right. Mains runs along the back strip, 5 V along the right end, divider between.
+# Terminals, front to back: 5 V plus at y = 17, 26, 36, minus at 45, 55, 64, then earth 74, N 83, L 93 (hw, +/- 1). Bends have a 20 inside radius.
+# Fuse holder sizes are estimates. Box is open side up, its plate is the lid.
+# Inlet upright at the back of the left end, switch on top, socket below, so a side-exit cord leaves toward the wall. Plug depth and size are assumed.
+# Hammond 1444-1273, 304.8 x 177.8 x 76.2, open side up on 6 mm feet, flange sizes from hw. Low vents (4 mm, 11 above the shelf) and high back vents are not drawn.
+supply_box = box(304.8, 177.8, 76.2, at=(268.6, 71, 0), z0=rs + 6) | cut(box(302.8, 175.8, 74.2, at=(268.6, 71, 0), z0=rs + 7)) | cut(box(284.2, 157.2, 10, at=(268.6, 71, 0), z0=rs + 78)) | cut(box(10, 28.1, 47.1, at=(116.5, 125, -62))) | cut(cyl(1.7, 6, axis=x), at=[(116.7, 125, -34), (116.7, 125, -90)]) | cut(cyl(12.5, 10, axis=x, at=(421, 140, -56))) | cut(cyl(2.2, 6), at=[(121.7, 7.5, rs + 81.2), (121.7, 134.5, rs + 81.2), (415.5, 7.5, rs + 81.2), (415.5, 134.5, rs + 81.2)]) | mat("supply_box", color=(0.68, 0.71, 0.75), roughness=0.6)
+supply = box(215, 115, 30, at=(228.5, 46.1, 0), z0=rs + 8) | mat("supply", color=(0.85, 0.6, 0.15), roughness=0.6)
+inlet = box(5, 30.5, 65, at=(113.6, 125, -62)) | add(box(33, 27, 46, at=(132, 125, -62))) | add(cyl(1.5, 12, axis=x), at=[(117, 125, -34), (117, 125, -90)]) | add(cyl(3.2, 2.4, axis=x), at=[(118.6, 125, -34), (118.6, 125, -90)]) | mat("inlet", color=(0.15, 0.15, 0.17), roughness=0.6)
+inlet_leads = box(20.4, 27, 46, at=(158.8, 125, -62)) | mat("inlet_leads", color=(0.15, 0.15, 0.17), roughness=0.6)
+box_divider = box(1.5, 89.4, 72, at=(358, 113.8, 0), z0=rs + 7.1) | cut(box(5, 11, 6, at=(358, 153.5, 0), z0=rs + 74.1)) | mat("box_divider", color=(0.9, 0.9, 0.8), roughness=0.6)
+box_grommet = cyl(16, 1.5, axis=x, at=(422, 140, -56)) | add(cyl(12.4, 4, axis=x, at=(420.5, 140, -56))) | cut(cyl(10, 20, axis=x, at=(421, 140, -56))) | mat("box_grommet", color=(0.05, 0.05, 0.05), roughness=0.6)
+in_a1 = tube([(336.10, 36.00, -76.00), (351.00, 36.00, -76.00), (373.30, 36.00, -66.00), (378.35, 36.57, -63.71), (383.15, 38.25, -61.43), (387.45, 40.95, -59.14), (391.05, 44.55, -56.86), (393.75, 48.85, -54.57), (395.43, 53.65, -52.29), (396.00, 58.70, -50.00), (396.00, 109.00, -50.00), (396.00, 114.30, -53.00), (396.57, 119.35, -53.00), (398.25, 124.15, -53.00), (400.95, 128.45, -53.00), (404.55, 132.05, -53.00), (408.85, 134.75, -53.00), (413.65, 136.43, -53.00), (417.90, 137.00, -53.00)], r=2.7) | mat("in_a1", color=(0.75, 0.1, 0.1), roughness=0.6)
+in_a2 = tube([(336.10, 55.00, -76.00), (351.00, 55.00, -76.00), (356.05, 55.57, -76.00), (360.85, 57.25, -76.00), (365.15, 59.95, -76.00), (368.75, 63.55, -76.00), (371.45, 67.85, -76.00), (373.13, 72.65, -76.00), (373.70, 77.70, -76.00), (373.70, 120.30, -53.00), (374.27, 125.35, -53.00), (375.95, 130.15, -53.00), (378.65, 134.45, -53.00), (382.25, 138.05, -53.00), (386.55, 140.75, -53.00), (391.35, 142.43, -53.00), (396.40, 143.00, -53.00), (417.90, 143.00, -53.00)], r=2.7) | mat("in_a2", color=(0.04, 0.04, 0.04), roughness=0.6)
+in_b1 = tube([(336.10, 26.00, -76.00), (351.00, 26.00, -76.00), (373.30, 26.00, -71.00), (378.35, 26.57, -71.00), (383.15, 28.25, -71.00), (387.45, 30.95, -71.00), (391.05, 34.55, -71.00), (393.75, 38.85, -71.00), (395.43, 43.65, -71.00), (396.00, 48.70, -71.00), (396.00, 111.00, -71.00), (396.00, 114.30, -71.00), (396.57, 119.35, -69.29), (398.25, 124.15, -67.57), (400.95, 128.45, -65.86), (404.55, 132.05, -64.14), (408.85, 134.75, -62.43), (413.65, 136.43, -60.71), (417.90, 137.00, -59.00)], r=2.7) | mat("in_b1", color=(0.75, 0.1, 0.1), roughness=0.6)
+in_b2 = tube([(336.10, 45.00, -76.00), (357.30, 45.00, -76.00), (362.35, 45.57, -76.00), (367.15, 47.25, -76.00), (371.45, 49.95, -76.00), (375.05, 53.55, -76.00), (377.75, 57.85, -76.00), (379.43, 62.65, -76.00), (380.00, 67.70, -76.00), (380.00, 120.30, -59.00), (380.57, 125.35, -59.00), (382.25, 130.15, -59.00), (384.95, 134.45, -59.00), (388.55, 138.05, -59.00), (392.85, 140.75, -59.00), (397.65, 142.43, -59.00), (402.70, 143.00, -59.00), (417.90, 143.00, -59.00)], r=2.7) | mat("in_b2", color=(0.04, 0.04, 0.04), roughness=0.6)
+in_f1 = tube([(336.10, 17.00, -76.00), (351.00, 17.00, -76.00), (354.00, 10.00, -76.00), (396.00, 10.00, -76.00), (409.00, 14.00, -76.00), (413.50, 28.00, -76.00), (413.50, 128.00, -63.60), (417.90, 140.00, -63.60)], r=1.2) | mat("in_f1", color=(0.75, 0.1, 0.1), roughness=0.6)
+in_f2 = tube([(336.10, 64.00, -76.00), (351.00, 64.00, -76.00), (365.00, 65.00, -64.00), (367.50, 78.00, -62.00), (367.50, 125.00, -48.40), (380.00, 140.00, -48.40), (417.90, 140.00, -48.40)], r=1.2) | mat("in_f2", color=(0.04, 0.04, 0.04), roughness=0.6)
+box_lid = box(304.8, 177.8, 1, at=(268.6, 71, 0), z0=rs + 82.2) | add(cyl(2, 5), at=[(121.7, 7.5, rs + 79.7), (121.7, 134.5, rs + 79.7), (415.5, 7.5, rs + 79.7), (415.5, 134.5, rs + 79.7)]) | mat("box_lid", color=(0.68, 0.71, 0.75), roughness=0.6)
+box_feet = box(16, 16, 6, z0=rs) | move(130, -4, 0) | add(box(16, 16, 6, z0=rs), at=[(407, -4, 0), (130, 146, 0), (407, 146, 0)]) | mat("box_feet", color=(0.05, 0.05, 0.05), roughness=0.6)
+fuse_a = box(25, 50, 20, at=(396, 84, -50)) | cut(cyl(3, 80, axis=y, at=(396, 84, -50))) | mat("fuse_a", color=(0.8, 0.5, 0.1), roughness=0.6)
+fuse_b = box(25, 50, 20, at=(396, 74, -71)) | cut(cyl(3, 80, axis=y, at=(396, 74, -71))) | mat("fuse_b", color=(0.8, 0.5, 0.1), roughness=0.6)
+fuse_f = box(40, 15, 15, at=(376, 9.5, -76)) | cut(cyl(1.8, 60, axis=x, at=(376, 10, -76))) | mat("fuse_f", color=(0.8, 0.5, 0.1), roughness=0.6)
+mains_l = tube([(336.10, 93.00, -76.00), (343.00, 93.00, -76.00), (343.00, 99.00, -92.00), (337.00, 107.00, -92.00), (200.00, 107.00, -92.00), (180.00, 116.00, -50.00), (169.10, 116.00, -50.00)], r=1.6) | mat("mains_l", color=(0.1, 0.1, 0.1), roughness=0.6)
+mains_n = tube([(336.10, 83.00, -76.00), (348.00, 83.00, -76.00), (348.00, 104.00, -92.00), (342.00, 112.00, -92.00), (200.00, 112.00, -92.00), (180.00, 130.00, -50.00), (169.10, 130.00, -50.00)], r=1.6) | mat("mains_n", color=(0.85, 0.85, 0.85), roughness=0.6)
+mains_e = tube([(336.10, 74.00, -76.00), (353.00, 74.00, -76.00), (353.00, 109.00, -92.00), (347.00, 117.00, -92.00), (200.00, 117.00, -92.00), (180.00, 123.00, -80.00), (169.10, 123.00, -80.00)], r=1.6) | mat("mains_e", color=(0.1, 0.5, 0.2), roughness=0.6)
+mains_plug = box(35, 28, 28, at=(93.5, 125, -75)) | mat("mains_plug", color=(0.1, 0.1, 0.1), roughness=0.6)
+mains_cord = tube([(93.5, 139.2, -75), (93.5, 158, -75), (86.5, 165, -75), (-45, 165, -75), (-45, 165, -250)], r=3.15) | mat("mains_cord", color=(0.1, 0.1, 0.1), roughness=0.6)
+# 5 V wiring. Short tails leave the floor slot at x = 858 and end in plugs lying on the shelf in the riser space between blocks 2 and 3.
+# Each pair is two SB50 housings mated (81 long). *_tail is the frame half, *_plug the supply half. Tails keep some slack so the pairs pull out at the back.
+sb_tail_a = box(48, 35.1, 15.9, at=(769, 88, 0), z0=rs + 0.1) | mat("sb_tail_a", color=(0.75, 0.1, 0.1), roughness=0.6)
+sb_plug_a = box(33.3, 35.1, 15.9, at=(728.3, 88, 0), z0=rs + 0.1) | mat("sb_plug_a", color=(0.75, 0.1, 0.1), roughness=0.6)
+sb_tail_b = box(48, 35.1, 15.9, at=(769, 32, 0), z0=rs + 0.1) | mat("sb_tail_b", color=(0.1, 0.25, 0.7), roughness=0.6)
+sb_plug_b = box(33.3, 35.1, 15.9, at=(728.3, 32, 0), z0=rs + 0.1) | mat("sb_plug_b", color=(0.1, 0.25, 0.7), roughness=0.6)
+feed_tail = box(25.9, 16, 8, at=(781, 60, 0), z0=rs + 0.1) | mat("feed_tail", color=(0.75, 0.1, 0.1), roughness=0.6)
+feed_plug = box(25.9, 16, 8, at=(755, 60, 0), z0=rs + 0.1) | mat("feed_plug", color=(0.75, 0.1, 0.1), roughness=0.6)
+tail_a1 = tube([(858, 47.7, -10), (858, 47.7, -40), (828, 96, -97.9), (793.1, 96, -97.9)], r=2.7) | mat("tail_a1", color=(0.75, 0.1, 0.1), roughness=0.6)
+dc_a1 = tube([(711.5, 96, -97.9), (650, 96, -97.9), (592.09, 124.32, -53.39), (492.16, 104.59, -37.37), (470.00, 137.00, -53.00), (421.20, 137.00, -53.00)], r=2.7) | mat("dc_a1", color=(0.75, 0.1, 0.1), roughness=0.6)
+tail_a2 = tube([(858, 42, -10), (858, 42, -55), (828, 80, -97.9), (793.1, 80, -97.9)], r=2.7) | mat("tail_a2", color=(0.04, 0.04, 0.04), roughness=0.6)
+dc_a2 = tube([(711.5, 80, -97.9), (650, 80, -97.9), (570.00, 108.35, -77.70), (500.00, 132.29, -60.63), (470.00, 143.00, -53.00), (421.20, 143.00, -53.00)], r=2.7) | mat("dc_a2", color=(0.04, 0.04, 0.04), roughness=0.6)
+tail_b1 = tube([(858, 24, -10), (858, 24, -55), (828, 40, -97.9), (793.1, 40, -97.9)], r=2.7) | mat("tail_b1", color=(0.75, 0.1, 0.1), roughness=0.6)
+dc_b1 = tube([(711.5, 40, -97.9), (650, 40, -97.9), (587.44, 93.17, -47.52), (500.13, 81.75, -91.71), (470.00, 137.00, -59.00), (421.20, 137.00, -59.00)], r=2.7) | mat("dc_b1", color=(0.75, 0.1, 0.1), roughness=0.6)
+tail_b2 = tube([(858, 18.3, -10), (858, 18.3, -55), (828, 24, -97.9), (793.1, 24, -97.9)], r=2.7) | mat("tail_b2", color=(0.04, 0.04, 0.04), roughness=0.6)
+dc_b2 = tube([(711.5, 24, -97.9), (650, 24, -97.9), (555.67, 76.83, -97.00), (514.72, 135.73, -73.40), (470.00, 143.00, -59.00), (421.20, 143.00, -59.00)], r=2.7) | mat("dc_b2", color=(0.04, 0.04, 0.04), roughness=0.6)
+tail_f1 = tube([(858, 31.7, -10), (858, 31.7, -55), (828, 58, -101.8), (794, 58, -101.8)], r=1.2) | mat("tail_f1", color=(0.75, 0.1, 0.1), roughness=0.6)
+dc_f1 = tube([(742, 58, -101.8), (650, 58, -101.8), (560.20, 82.82, -92.78), (507.28, 138.12, -91.55), (470.00, 140.00, -63.60), (421.20, 140.00, -63.60)], r=1.2) | mat("dc_f1", color=(0.75, 0.1, 0.1), roughness=0.6)
+tail_f2 = tube([(858, 34.3, -10), (858, 34.3, -55), (828, 62, -101.8), (794, 62, -101.8)], r=1.2) | mat("tail_f2", color=(0.04, 0.04, 0.04), roughness=0.6)
+dc_f2 = tube([(742, 62, -101.8), (650, 62, -101.8), (570.39, 84.98, -68.53), (483.09, 146.61, -50.68), (470.00, 140.00, -48.40), (421.20, 140.00, -48.40)], r=1.2) | mat("dc_f2", color=(0.04, 0.04, 0.04), roughness=0.6)
+# USB: a short tail ends in a joint behind block 3, then an extension runs along the shelf behind the supply box.
+# Its socket is clipped to the back of block 1 and faces the left end. Joint, socket and jack sizes are assumed.
+usb_tail = tube([(962, 91, -10), (962, 91, -45), (955, 130, -101.8), (935.1, 130, -101.8)], r=2) | mat("usb_tail", color=(0.3, 0.3, 0.33), roughness=0.6)
+usb_joint = box(40, 12, 8, at=(915, 130, 0), z0=rs + 0.1) | mat("usb_joint", color=(0.3, 0.3, 0.33), roughness=0.6)
+usb_ext = tube([(894.9, 130, -101.8), (884, 130, -101.8), (855, 167, -103.8), (105, 167, -103.8), (62, 140, -103.8), (46, 133, -22), (30.1, 133, -22)], r=2) | mat("usb_ext", color=(0.3, 0.3, 0.33), roughness=0.6)
+usb_socket = box(38, 12, 8, at=(11, 133, 0), z0=-26) | mat("usb_socket", color=(0.3, 0.3, 0.33), roughness=0.6)
+# Audio: two short shielded tails to inline RCA sockets under bay 5, about 600 from the supply box. Keep the cable from the receiver on this side.
+audio_tail_l = tube([(981, 91, -10), (981, 91, -45), (1010, 84, -99.8), (1039.9, 84, -99.8)], r=2.25) | mat("audio_tail_l", color=(0.3, 0.3, 0.33), roughness=0.6)
+audio_tail_r = tube([(987, 91, -10), (987, 91, -45), (1014, 106, -99.8), (1039.9, 106, -99.8)], r=2.25) | mat("audio_tail_r", color=(0.3, 0.3, 0.33), roughness=0.6)
+rca_l = cyl(6, 40, axis=x, at=(1060, 84, -99.8)) | mat("rca_l", color=(0.85, 0.85, 0.85), roughness=0.6)
+rca_r = cyl(6, 40, axis=x, at=(1060, 106, -99.8)) | mat("rca_r", color=(0.75, 0.1, 0.1), roughness=0.6)
+# Program button in back panel 3. The hand-drilled pocket is not drawn, so only the parts outside the panel are shown.
+program_button = cyl(7, 1.5, axis=y, at=(1113.5, 110.8, 28.5)) | add(cyl(6, 14, axis=y, at=(1113.5, 96.9, 28.5))) | mat("program_button", color=(0.8, 0.1, 0.1), roughness=0.6)

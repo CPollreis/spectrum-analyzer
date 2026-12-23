@@ -1,5 +1,5 @@
 (kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "8ba269a5-43c2-54f9-adc8-4972721dee9e") (paper "A3")
-(title_block (title "Buffers and data jacks, bays 1 to 4 (left)") (date "2026-12-21") (rev "A") (company "Spectrum analyzer: main board") (comment 1 "Contract: hardware/DESIGN.md. Calculations: hardware/notes/audio_power.md"))
+(title_block (title "Buffers and data jacks, bays 1 to 4 (left)") (date "2026-12-22") (rev "B") (company "Spectrum analyzer: main board") (comment 1 "Contract: hardware/DESIGN.md. Calculations: hardware/notes/audio_power.md"))
 (lib_symbols
 (symbol "74xx:74AHCT541"
 	(pin_names
@@ -2546,4 +2546,5 @@
 (no_connect (at 325.12 193.04) (uuid "70c861c6-6d9f-5274-9bcf-0684a5f277ca"))
 (no_connect (at 325.12 195.58) (uuid "639d1515-b093-582d-ba16-67dc1dfde102"))
 (text "Straight Cat5e patch cable, 1.5 m maximum. T568B pairs (signal, return): col 1 = 1,2   col 2 = 3,6   col 3 = 5,4   col 4 = 7,8.\nNo 5 V supply on this cable. The jack shield is grounded on this board only. Jack LEDs are not used." (exclude_from_sim no) (at 228.6 231.14 0) (effects (font (size 1.5 1.5)) (justify left top)) (uuid "51b874c6-8b5e-5f9b-97fb-3ffd8bf562da"))
+(text "C5 is shared bulk for U1 and U2, so it sits between them.\nC1 and C2 are the local 100 nF parts." (exclude_from_sim no) (at 101.6 121.92 0) (effects (font (size 1.27 1.27)) (justify left top)) (uuid "42433f0f-811c-5b95-ac56-b45570d1d6b2"))
 )

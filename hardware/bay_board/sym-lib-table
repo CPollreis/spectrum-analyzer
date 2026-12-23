@@ -1,0 +1,4 @@
+(sym_lib_table
+  (version 7)
+  (lib (name "spectrum_bay")(type "KiCad")(uri "${KIPRJMOD}/spectrum_bay.kicad_sym")(options "")(descr "TPS25974L eFuse"))
+)

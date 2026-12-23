@@ -1,5 +1,12 @@
 (version 1)
-# Trunk and fuse carry 4.8 A: no thermal relief. D1 must take the fuse-blowing surge.
+# Trunk, fuse and e-fuse carry 4.8 A: no thermal relief. D1 must take the fuse-blowing surge.
 (rule power_pads_solid
   (constraint zone_connection solid)
-  (condition "A.memberOfFootprint('J_TRUNK1') || A.memberOfFootprint('F1') || A.memberOfFootprint('D1')"))
+  (condition "A.memberOfFootprint('J_TRUNK1') || A.memberOfFootprint('F1') || A.memberOfFootprint('D1') || A.memberOfFootprint('U2')"))
+(rule efuse_in_out_clearance
+  (constraint clearance (min 0.2mm))
+  (condition "(A.NetName == '/+5V_FUSED' && B.NetName == '/+5V_BAY') || (A.NetName == '/+5V_BAY' && B.NetName == '/+5V_FUSED')"))
+# TI's land pattern for U2 has 0.2 mm gaps. JLCPCB allows 0.15 mm.
+(rule efuse_pads_clearance
+  (constraint clearance (min 0.15mm))
+  (condition "A.memberOfFootprint('U2') || B.memberOfFootprint('U2')"))

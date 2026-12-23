@@ -15,7 +15,7 @@ input[type=range]{width:100%}#info{position:absolute;left:14px;top:12px;backgrou
 @media(max-width:700px){body{flex-direction:column-reverse}#side{width:100%;height:45vh;border:0}}
 </style></head><body>
 <div id="side"><h1>Spectrum analyzer frame</h1>
-<div class="row"><button id="all">Full assembly</button><button id="base">Base and uprights only</button></div>
+<div class="row"><button id="all">Full assembly</button><button id="base">Base and uprights only</button><button id="box">Show supply box</button><button id="bk">Show backing boards</button></div>
 <h2>Pull apart</h2><input id="ex" type="range" min="0" max="100" value="0" aria-label="Pull apart">
 <h2>View</h2><div class="row" id="views"></div>
 <h2>Parts</h2><div id="list"></div></div>
@@ -58,13 +58,15 @@ function render(){const D=devicePixelRatio||1,w=c.clientWidth*D|0,h=c.clientHeig
   gl.enable(gl.POLYGON_OFFSET_FILL);gl.polygonOffset(1,1);gl.uniform1f(ul,0);gl.uniform4fv(uk,k);gl.bindVertexArray(m.tv);gl.drawArrays(gl.TRIANGLES,0,m.tn);
   gl.disable(gl.POLYGON_OFFSET_FILL);gl.uniform1f(ul,1);gl.uniform4fv(uk,p.g.dark?[.62,.67,.74,.75]:[.1,.2,.3,t?.22:.6]);gl.bindVertexArray(m.ev);gl.drawArrays(gl.LINES,0,m.en)}gl.depthMask(true)}
 function info(){const i=$('info');i.replaceChildren();const b=document.createElement('b'),s=document.createElement('span');if(solo){const z=(solo.one||solo).bb,d=z[0].map((v,k)=>(z[1][k]-v).toFixed(1));b.textContent=solo.q.label;s.textContent=`${d[0]} x ${d[1]} x ${d[2]} mm. ${solo.g.how}. Quantity: ${solo.q.qty||1}.`+(solo.q.file?` File: ${solo.q.file}`:'')}
- else{b.textContent='Full assembly';s.textContent='1866 mm wide, 130 mm deep, 381 mm tall without studs. Click a part to see it alone.'}i.append(b,s)}
+ else{b.textContent='Full assembly';s.textContent='1866 mm wide, 130 mm deep, 381 mm tall without studs. The supply box layout is approved but not ready to cut. The riser and the black acrylic box around it are approved. Click a part to see it alone.'}i.append(b,s)}
 function sync(){document.querySelectorAll('[data-p]').forEach(b=>b.classList.toggle('on',solo===P[b.dataset.p]));DATA.forEach((g,i)=>$('k'+i).checked=P.some(p=>p.g===g&&p.on));info();fit()}
 DATA.forEach((g,i)=>{const d=document.createElement('div');d.className='g';const k=document.createElement('input');k.type='checkbox';k.id='k'+i;k.setAttribute('aria-label','Show '+g.name);k.onchange=()=>{P.forEach(p=>{if(p.g===g)p.on=k.checked});solo=null;sync()};
  const n=document.createElement('button');n.className='n';n.textContent=g.name;const own=P.map((p,j)=>[p,j]).filter(x=>x[0].g===g);n.onclick=()=>{solo=solo===own[0][0]?null:own[0][0];sync()};if(own.length==1)n.dataset.p=own[0][1];
  const s=document.createElement('small');s.textContent=g.tag;d.append(k,n,s);$('list').append(d);
  if(own.length>1){const r=document.createElement('div');r.className='pcs row';own.forEach(([p,j])=>{const b=document.createElement('button');b.textContent=p.q.short;b.dataset.p=j;b.onclick=()=>{solo=solo===p?null:p;sync()};r.append(b)});$('list').append(r)}});
 $('all').onclick=()=>{solo=null;P.forEach(p=>p.on=true);sync()};$('base').onclick=()=>{solo=null;P.forEach(p=>p.on=!p.g.ref);sync()};
+$('box').onclick=()=>{solo=null;P.forEach(p=>p.on=!p.g.cover&&!p.g.ref);sync()};
+const backing=()=>{solo=null;P.forEach(p=>p.on=p.g.name!=='Black box, front panels');yaw=-.35;pitch=.25};$('bk').onclick=()=>{backing();sync()};
 $('ex').oninput=e=>{solo=null;ex=e.target.value/100;sync()};
 [['Angle',-.6,.35],['Front',0,0],['Back',Math.PI,0],['Left',-Math.PI/2,0],['Right',Math.PI/2,0],['Top',0,1.57],['Bottom',0,-1.57]].forEach(([t,y,p])=>{const b=document.createElement('button');b.textContent=t;b.onclick=()=>{yaw=y;pitch=p;fit()};$('views').append(b)});
 const pt=new Map();let pd=0;c.oncontextmenu=e=>e.preventDefault();
@@ -74,5 +76,5 @@ c.onpointermove=e=>{const a=pt.get(e.pointerId);if(!a)return;const x=e.clientX-a
  else if(e.buttons&2||e.shiftKey){const{r,u}=basis(),k=dist*.62/c.clientHeight;tgt=tgt.map((t,i)=>t-r[i]*x*k+u[i]*y*k)}else{yaw-=x*.007;pitch=Math.max(-1.57,Math.min(1.57,pitch+y*.007))}draw()};
 c.addEventListener('wheel',e=>{e.preventDefault();dist=Math.max(20,Math.min(20000,dist*Math.exp(e.deltaY*(e.deltaMode?.04:.0015))));draw()},{passive:false});
 new ResizeObserver(draw).observe(c);
-const H=new URLSearchParams(location.hash.slice(1));if(H.has('ex')){ex=+H.get('ex');$('ex').value=ex*100}if(H.has('part'))solo=P.find(p=>p.q.id===H.get('part'))||null;sync();render();
+const H=new URLSearchParams(location.hash.slice(1));if(H.has('ex')){ex=+H.get('ex');$('ex').value=ex*100}if(H.has('box'))P.forEach(p=>p.on=!p.g.cover&&!p.g.ref);if(H.has('backing'))backing();if(H.has('yaw'))yaw=+H.get('yaw');if(H.has('pitch'))pitch=+H.get('pitch');if(H.has('part'))solo=P.find(p=>p.q.id===H.get('part'))||null;sync();render();
 </script></body></html>

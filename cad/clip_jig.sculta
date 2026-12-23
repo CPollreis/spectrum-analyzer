@@ -1,0 +1,4 @@
+# Test jig for the LED channel clips, stands in for one acrylic row and two stud spacers. Not part of the build.
+# Export: cat common.sculta clip_jig.sculta | sculta eval --strict --out print/clip_jig.stl
+# Posts match the spacers (14 mm, 58 apart) but are 12 tall so the fingers are easy to line up.
+clip_jig = box(80, 45, 6, at=(0, 52.5, 0), z0=0) | add(cyl(8, 6, z0=0), at=[(-29, 78, 0), (29, 78, 0)]) | add(cyl(7, 13, z0=5), at=[(-29, 78, 0), (29, 78, 0)])

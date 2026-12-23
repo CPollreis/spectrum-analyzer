@@ -2,7 +2,7 @@
 # x=0 left end of acrylic, y=0 acrylic front, z=0 underside of base.
 units("mm")
 W = 1848
-row_t = 9
+row_t = 9          # set this to the measured average of the real rows, then rebuild: the spacers follow it
 row_pitch = 16.6
 rows = 20
 bot_t = 6
@@ -15,6 +15,13 @@ ztop = zt + stack
 wall = 8
 zj = 222
 
+# M8 studs: 360 long, held by a nut and washer under the top plate and a thin nut and washer on top of row 1.
+# The top end sticks out 11.6 above the stack, so an M8 dome nut (about 11.4 of thread) clamps on a 1.6 washer.
+stud_z = zu - 18
+washer_t = 1.6
+thin_nut_t = 4
+ring_t = row_pitch - row_t - washer_t - thin_nut_t   # printed ring that fills the rest of gap 0
+
 _m4 = cyl(2.2, 30)
 _m3y = cyl(1.7, 30, axis=y)
 _i4 = cyl(2.8, 12)
@@ -22,9 +29,19 @@ _i3y = cyl(2, 16, axis=y)
 _m3x = cyl(1.7, 40, axis=x)
 _tie = cyl(2.5, 40, axis=x)
 
+# Height of the middle of gap i between acrylic rows, and the gaps where the LED channels clip on (lower half, upper half)
+def gz(i) = zt + row_t + (row_pitch - row_t) / 2 + i * row_pitch
+ch_lo = [3, 8]   # not lower than 3, or the lower half cannot tilt out through the slot
+ch_hi = [11, 17]
+# The uprights stand 2 off the acrylic ends, room for it to grow when warm.
+# Pocket in the uprights for the outer fingers of the two end channels
+_snap = box(2.6, 4.3, 8)
+# Pocket 2 deep in the outside face for an M3 thin nut (1.8 thick), so the acrylic side pieces lie flat
+_nut3 = box(4, 5.7, 6.6)
+
 # Uprights: s=1 left (x0=0), s=-1 right (x0=W)
-def f_lower(x0, s) = box(wall, 130, zt, at=(x0 - s * 5, 45, 0), z0=0) | add(box(wall, 86, zj - zt + 1, at=(x0 - s * 5, 43, 0), z0=zt - 1)) | add(box(4, 86, 21, at=(x0 - s * 7, 43, 0), z0=zj - 1)) | add(box(15, 117, 10, at=(x0 + s * 5.5, 45.5, 0), z0=zu - 10)) | add(box(15, 117, 10, at=(x0 + s * 5.5, 45.5, 0), z0=bot_t)) | cut(_i4, at=[(x0 + s * 6, 10, zu - 5), (x0 + s * 6, 55, zu - 5), (x0 + s * 6, 85, zu - 5), (x0 + s * 6, 10, bot_t + 5), (x0 + s * 6, 55, bot_t + 5), (x0 + s * 6, 85, bot_t + 5)]) | cut(_i3y, at=[(x0 + s * 6, 104, bot_t + 5), (x0 + s * 6, 104, zu - 5)]) | cut(_m3x, at=[(x0 - s * 5, 15, zj + 10), (x0 - s * 5, 71, zj + 10)])
-def f_upper(x0, s) = box(wall, 86, ztop - zj - 20.2, at=(x0 - s * 5, 43, 0), z0=zj + 20.2) | add(box(3.8, 86, 21, at=(x0 - s * 2.9, 43, 0), z0=zj + 0.2)) | cut(_m3x, at=[(x0 - s * 5, 15, zj + 10), (x0 - s * 5, 71, zj + 10)])
+def f_lower(x0, s) = box(wall, 130, zt, at=(x0 - s * 5, 45, 0), z0=0) | add(box(wall - 1, 86, zj - zt, at=(x0 - s * 5.5, 43, 0), z0=zt)) | add(box(3.5, 86, 21, at=(x0 - s * 7.25, 43, 0), z0=zj - 1)) | add(box(15, 117, 10, at=(x0 + s * 5.5, 45.5, 0), z0=zu - 10)) | add(box(15, 117, 10, at=(x0 + s * 5.5, 45.5, 0), z0=bot_t)) | cut(_i4, at=[(x0 + s * 6, 10, zu - 5), (x0 + s * 6, 55, zu - 5), (x0 + s * 6, 85, zu - 5), (x0 + s * 6, 10, bot_t + 5), (x0 + s * 6, 55, bot_t + 5), (x0 + s * 6, 85, bot_t + 5)]) | cut(_i3y, at=[(x0 + s * 6, 104, bot_t + 5), (x0 + s * 6, 104, zu - 5)]) | cut(_m3x, at=[(x0 - s * 5, 15, zj + 10), (x0 - s * 5, 71, zj + 10)]) | cut(_snap, at=[(x0 - s * 2.3, 73.35, gz(i)) for i in ch_lo]) | cut(_nut3, at=[(x0 - s * 9, 15, zj + 10), (x0 - s * 9, 71, zj + 10)])
+def f_upper(x0, s) = box(wall - 1, 86, ztop - zj - 20.2, at=(x0 - s * 5.5, 43, 0), z0=zj + 20.2) | add(box(3.3, 86, 21, at=(x0 - s * 3.65, 43, 0), z0=zj + 0.2)) | cut(_m3x, at=[(x0 - s * 5, 15, zj + 10), (x0 - s * 5, 71, zj + 10)]) | cut(_snap, at=[(x0 - s * 2.3, 73.35, gz(i)) for i in ch_hi])
 
 # Rib: 5 mm holes at y=-4 and y=68 are for cable ties holding the power trunks. Joins plate seams. Narrow neck clears stud nuts and LED slots.
 def f_flange(x, z) = box(40, 79, 10, at=(x, 26.5, 0), z0=z) | add(box(12, 30, 10, at=(x, 77, 0), z0=z)) | add(box(40, 16, 10, at=(x, 96, 0), z0=z))
@@ -34,31 +51,50 @@ _slot = box(12, 3.4, 20)
 ty = 32
 # Tray: the four slots under the main board holes are countersunk from below for flat-head M3
 def f_tray(x) = box(160, 90, 3, at=(x, ty, 0), z0=bot_t) | cut(_slot, at=[(x + 18 * (i % 7 - 3), ty + 12 * (floor(i / 7) - 3), 7) for i in range(49)]) | cut(cone(3.3, 1.6, 1.8), at=[(x + sx * 36, ty - 36, bot_t + 0.8) for sx in [-1, 1]]) | cut(cone(3.3, 1.6, 1.8), at=[(x + sx * 36, ty + 36, bot_t + 0.8) for sx in [-1, 1]]) | cut(cyl(1.7, 20), at=[(x - 74, ty - 39, 7), (x + 74, ty - 39, 7), (x - 74, ty + 39, 7), (x + 74, ty + 39, 7)])
-# I/O plate, 3 thick (1470G1 snaps into 0.76 to 3.4). Seen from inside, left to right:
-# 1470G1 power shell (knockout 31.7 x 25.4), micro-USB Adafruit 3258 (mounted from inside), two Neutrik NF2D-B.
-io_pw = -51.8
-io_usb = -18
-io_r1 = 22
-io_r2 = 55
-zc = bot_t + 22.5
-_rca = cyl(11.8, 30, axis=y)
-_rcs = cyl(1.6, 30, axis=y)
-def f_io(x) = box(166, 3, 40, at=(x, 111.5, zc)) | cut(_m3y, at=[(x - 78, 111, zc - 10), (x + 78, 111, zc - 10), (x - 78, 111, zc + 10), (x + 78, 111, zc + 10)]) | cut(box(31.8, 30, 25.5, at=(x + io_pw, 111, zc))) | cut(box(11.2, 30, 8, at=(x + io_usb, 111, zc))) | cut(_m3y, at=[(x + io_usb - 8.65, 111, zc), (x + io_usb + 8.65, 111, zc)]) | cut(_rca, at=[(x + io_r1, 111, zc), (x + io_r2, 111, zc)]) | cut(_rcs, at=[(x + io_r1 - 12, 111, zc + 9.5), (x + io_r1 + 12, 111, zc - 9.5), (x + io_r2 - 12, 111, zc + 9.5), (x + io_r2 + 12, 111, zc - 9.5)])
+# I/O grommet: lines the 41 x 14.5 slot in the floor of bay 5, behind the main board. Left to right: USB, audio L, audio R.
+# The opening is 10 wide so a micro-USB plug (10.6 x 8.5 at most) passes through. One cable tie for USB, one for the audio pair.
+gi_y = 91
+def f_grommet_io(x) = box(64, 23, 3, at=(x, gi_y, 0), z0=bot_t) | add(box(40.6, 14.1, bot_t + 1, at=(x, gi_y, 0), z0=0)) | add(box(48, 3, 10, at=(x, gi_y - 6.5, 0), z0=bot_t + 2)) | cut(box(35.2, 10, 40, at=(x, gi_y, 0))) | cut(extrude2d([(-5.75, -0.1), (5.75, -0.1), (5, 1.5), (-5, 1.5)], -17.6, 17.6) | rot(90, 0, 0) | rot(0, 0, 90) | move(x, gi_y, 0)) | cut(box(2.4, 20, 4.6), at=[(x + q, gi_y - 6.5, 13.4) for q in [-17.4, -9, 2, 17.4]]) | cut(cyl(1.7, 30), at=[(x - 27, gi_y, 6), (x + 27, gi_y, 6)])
 
-# Power plate, 5 thick, takes two Anderson SB50 (35.1 x 15.9 x 48) lying on a shelf.
-# Mating face sticks out 16 past the plate, so the plug (which overlaps 14.7) stays outside.
-# Screws go down through the housing into M3 heat-set inserts, 22.5 and 41.6 behind the mating face.
-sb_p = 24
-sb_f = 131
-sb_z = 22
-_i3 = cyl(2, 12)
-def f_label(t, x, z, h) = text3d(t, height=h, depth=1.6) | rot(90, 0, 180) | move(x, 114.2, z)
-def f_power(x) = box(120, 5, 40, at=(x, 112.5, zc)) | add(box(93, 27.5, 5.5, at=(x, 97.75, 0), z0=sb_z - 5.5)) | add(box(4, 27.5, 21.4, at=(x - 44.5, 97.75, 0), z0=sb_z - 5.5)) | add(box(4, 27.5, 21.4, at=(x + 44.5, 97.75, 0), z0=sb_z - 5.5)) | add(box(8, 27.5, 21.4, at=(x, 97.75, 0), z0=sb_z - 5.5)) | cut(_m3y, at=[(x - 55, 111, zc - 10), (x + 55, 111, zc - 10), (x - 55, 111, zc + 10), (x + 55, 111, zc + 10)]) | cut(box(36.1, 10, 16.9), at=[(x - sb_p, 113, sb_z + 8.45), (x + sb_p, 113, sb_z + 8.45)]) | cut(box(7.6, 2.3, 12), at=[(x - sb_p, 111.1, bot_t + 37.5), (x + sb_p, 111.1, bot_t + 37.5)]) | cut(_i3, at=[(x - sb_p, sb_f - 22.5, sb_z - 3), (x + sb_p, sb_f - 22.5, sb_z - 3), (x - sb_p, sb_f - 41.6, sb_z - 3), (x + sb_p, sb_f - 41.6, sb_z - 3)]) | cut(f_label("A: BAYS 1-4", x - sb_p, bot_t + 36.5, 4.4)) | cut(f_label("B: BAYS 5-8", x + sb_p, bot_t + 36.5, 4.4)) | cut(f_label("5 V DC", x - sb_p, bot_t + 8.5, 4.4)) | cut(f_label("5 V DC", x + sb_p, bot_t + 8.5, 4.4))
+# Cable grommet: lines the 16 x 41 slot in the floor of bay 4. All 5 V wires pass through it in one row, front to back B-, B+, feed+, feed-, A-, A+.
+# The long edges flare so the wires never bend over a corner. The upright comb takes one cable tie per group, so a pull stops there.
+# gr_w = wire positions from the grommet center.
+gr_y = 33
+def f_grommet(x) = box(28, 64, 3, at=(x, gr_y, 0), z0=bot_t) | add(box(15.6, 40.6, bot_t + 1, at=(x, gr_y, 0), z0=0)) | add(box(3, 48, 10, at=(x - 5.5, gr_y, 0), z0=bot_t + 2)) | cut(box(8, 35.2, 40, at=(x, gr_y, 0))) | cut(extrude2d([(-6, -0.1), (6, -0.1), (4, 2.5), (-4, 2.5)], -17.6, 17.6) | rot(90, 0, 0) | move(x, gr_y, 0)) | cut(box(20, 2.4, 4.6), at=[(x - 5.5, gr_y + q, 13.4) for q in [-19.6, -4.4, 4.4, 19.6]]) | cut(cyl(1.7, 30), at=[(x, gr_y - 27, 6), (x, gr_y + 27, 6)])
 
 # Trunk channel: carries trunk B over the main board. Its ends sit in the two rib openings and are cable tied there.
 def f_channel(x) = box(244, 14.6, 7.1, at=(x, 11, 0), z0=32.2) | cut(box(260, 11.4, 10, at=(x, 11, 0), z0=33.8))
 so = 5
 def f_standoff(x, y, z) = pipe(3.5, 1.7, so) | move(x, y, z + so / 2)
+
+# LED strip channels, two halves per column. x = column center, l and r = distance to the surface each side clips behind
+# (22 = stud spacer, 27 = upright). The strip presses in from the front under small lips, alternating left and right.
+strip_w = 9.5
+strip_t = 1.55    # over an LED, strip included (measured)
+pcb_t = 0.33      # bare strip (measured)
+led_pitch = 16.53
+grip = 1.0        # how far the fingers hook behind the spacer
+arm_t = 1.4       # spring thickness
+yw = 75.2         # front edge of the walls, 0.2 behind the acrylic
+yp = 75 + strip_t - pcb_t + 0.3   # front of the bare strip, LEDs stay 0.3 behind the acrylic
+yg = yp + pcb_t + 0.5   # floor behind each LED
+yr = yg + 1       # floor elsewhere, leaves room for factory splices
+yb = yr + 1.2     # back of the channel
+ci = strip_w / 2 + 0.35
+co = ci + 1.25
+def lz(n) = zt + row_t / 2 + (rows - 1) * (row_pitch - led_pitch) / 2 + n * led_pitch
+zs = lz(0) - led_pitch / 2   # bottom end of the strip, sits on a stop
+zmid = zt + row_t / 2 + 9.5 * row_pitch
+zcap = lz(rows - 1) + led_pitch / 2 + 1
+def f_chan(x, za, zb2) = box(2 * co, yb - yr, zb2 - za, at=(x, (yb + yr) / 2, 0), z0=za) | add(box(co - ci, yb - yw, zb2 - za, z0=za), at=[(x - (co + ci) / 2, (yb + yw) / 2, 0), (x + (co + ci) / 2, (yb + yw) / 2, 0)])
+def f_lips(x, a, b) = [box(1.4, 0.8, 3, at=(x + (1 - 2 * (n % 2)) * (ci - 0.2), yp - 0.4, lz(n))) for n in range(a, b)]
+def f_pads(x, a, b) = [box(2 * ci + 0.4, yr - yg + 0.2, 3, at=(x, (yr + yg) / 2 + 0.1, lz(n))) for n in range(a, b)]
+# One spring finger: arm along the back, then forward into the gap between two rows. The arm bends, so the finger can be thick.
+def f_fing(x, s, d, z) = extrude2d([(x + s * (co - 0.5), yb), (x + s * (d - 0.1), yb), (x + s * (d - 0.1), 75.6), (x + s * (d + grip), 74.2), (x + s * (d + grip), 73.6), (x + s * (d - 0.6), 72), (x + s * (d - 2.1), 72), (x + s * (d - 2.1), yb - arm_t - 1.2), (x + s * (d - 3.3), yb - arm_t), (x + s * (co - 0.5), yb - arm_t)], z - 2.5, z + 2.5)
+def f_clo(x, l, r) = f_chan(x, 49, zmid - 0.15) | add(f_lips(x, 0, 10)) | add(f_pads(x, 0, 10)) | add(box(2 * co, yb - yp, zs - 46, at=(x, (yb + yp) / 2, 0), z0=46)) | add(box(8, yb - yp, 8, at=(x, (yb + yp) / 2, 0), z0=39)) | add(box(2 * co, yb - yp, 3, at=(x, (yb + yp) / 2, 0), z0=37)) | add(box(4, yb - yw, 4, z0=zt + 0.02), at=[(x - 8, (yb + yw) / 2, 0), (x + 8, (yb + yw) / 2, 0)]) | add([f_fing(x, -1, l, gz(i)) for i in ch_lo]) | add([f_fing(x, 1, r, gz(i)) for i in ch_lo])
+def f_chi(x, l, r) = f_chan(x, zmid + 0.15, zcap + 1.2) | add(f_lips(x, 10, 20)) | add(f_pads(x, 10, 20)) | add(box(2 * co, yb - yw, 1.2, at=(x, (yb + yw) / 2, 0), z0=zcap)) | add([f_fing(x, -1, l, gz(i)) for i in ch_hi]) | add([f_fing(x, 1, r, gz(i)) for i in ch_hi])
+# Strip stand-in for fit checks
+def f_strip(x) = box(strip_w, pcb_t, rows * led_pitch - 0.1, at=(x, yp + 0.05 + pcb_t / 2, 0), z0=zs + 0.05) | add([box(5, strip_t - pcb_t + 0.1, 5, at=(x, yp + 0.1 - (strip_t - pcb_t) / 2, lz(n))) for n in range(rows)])
 
 # Electronics stand-ins for fit checks only. Bay board from hardware/bay_board, x0 = its left edge, rear edge at y = 58.
 zb = bot_t + so
@@ -68,9 +104,6 @@ def f_plug(x0) = box(14, 34, 14, at=(x0 + 18.6, 75.7, 0), z0=zb + 1.7)
 zm = bot_t + 3 + so
 def f_main(x) = box(128, 84, 1.6, at=(x, ty, 0), z0=zm) | cut(cyl(1.6, 60), at=[(x - 36, ty - 36, zm), (x + 36, ty - 36, zm), (x - 36, ty + 36, zm), (x + 36, ty + 36, zm)]) | add(box(18, 61.7, 15.7, at=(x - 4, 43.4, 0), z0=zm + 1.6 - 0.01)) | add(box(16, 16.6, 14.5, z0=zm + 1.59), at=[(x - 55.6, 62.3, 0), (x - 55.6, 42.1, 0), (x - 55.6, 21.9, 0), (x - 55.6, 1.7, 0)]) | add(box(16, 16.6, 14.5, z0=zm + 1.59), at=[(x + 55.6, 61.0, 0), (x + 55.6, 40.8, 0), (x + 55.6, 20.6, 0), (x + 55.6, 0.4, 0)]) | add(cyl(5, 18, at=(x - 4, -3.6, 0), z0=zm + 1.59)) | add(box(12.5, 6, 14, at=(x + 23.2, 69.4, 0), z0=zm + 1.59)) | add(box(10.1, 9.8, 13.8, at=(x - 26.55, 68.3, 0), z0=zm + 1.59)) | add(box(10, 5, 6, at=(x - 21.9, -5.6, 0), z0=zm + 1.59))
 def f_mplugs(x) = box(11, 15.8, 8, at=(x - 4, 82.8, 0), z0=zm + 10) | add(box(24, 14, 14, z0=zm + 1.7), at=[(x - 76.3, 62.3, 0), (x - 76.3, 42.1, 0), (x - 76.3, 21.9, 0), (x - 76.3, 1.7, 0)]) | add(box(24, 14, 14, z0=zm + 1.7), at=[(x + 76.3, 61.0, 0), (x + 76.3, 40.8, 0), (x + 76.3, 20.6, 0), (x + 76.3, 0.4, 0)])
-def f_rcj(x) = cyl(11.5, 8, axis=y, at=(x, 109, zc)) | add(cyl(7.5, 20, axis=y, at=(x, 96.8, zc))) | add(box(31, 2, 26, at=(x, 114.1, zc))) | add(cyl(11.5, 2, axis=y, at=(x, 113, zc)))
-def f_jacks(x) = f_rcj(x + io_r1) | add(f_rcj(x + io_r2)) | add(box(12.2, 26, 10, at=(x + io_usb, 96.9, zc))) | add(box(25.5, 4, 8.25, at=(x + io_usb, 107.9, zc))) | add(box(31, 20, 21.5, at=(x + io_pw, 103.6, zc))) | add(box(38.1, 1.8, 27.9, at=(x + io_pw, 114, zc))) | add(box(37.5, 8, 21.5, at=(x + io_pw, 105.5, zc)))
-def f_sb(x) = box(35.1, 48, 15.9, at=(x, sb_f - 24, 0), z0=sb_z + 0.05) | add(cyl(2.8, 3.2, z0=sb_z + 15.8), at=[(x, sb_f - 22.5, 0), (x, sb_f - 41.6, 0)])
 
 # Flat-cut pieces
 _led = box(16, 10, 30)
@@ -82,15 +115,15 @@ top_3 = box(463.80000000000007, 130, top_t, at=(1141.5, 45, 0), z0=zu) | cut(cyl
 top_4 = box(475.0, 130, top_t, at=(1611.1, 45, 0), z0=zu) | cut(cyl(2.2, 30), at=[(1385.5, 10, zu + 3), (1385.5, 55, zu + 3), (1385.5, 96, zu + 3), (1593.5, 10, zu + 3), (1593.5, 55, zu + 3), (1593.5, 96, zu + 3), (1617.5, 10, zu + 3), (1617.5, 55, zu + 3), (1617.5, 96, zu + 3), (1842, 10, zu + 3), (1842, 55, zu + 3), (1842, 85, zu + 3)]) | cut(cyl(4.5, 30), at=[(1388, 78, zu + 3), (1446, 78, zu + 3), (1504, 78, zu + 3), (1562, 78, zu + 3), (1620, 78, zu + 3), (1678, 78, zu + 3), (1736, 78, zu + 3), (1794, 78, zu + 3)]) | cut(box(16, 10, 30), at=[(1417, 79.5, zu + 3), (1475, 79.5, zu + 3), (1533, 79.5, zu + 3), (1591, 79.5, zu + 3), (1649, 79.5, zu + 3), (1707, 79.5, zu + 3), (1765, 79.5, zu + 3), (1823, 79.5, zu + 3)]) | mat("black_cut", color=(0.06, 0.06, 0.07), roughness=0.2)
 bottom_1 = box(214.0, 130, bot_t, at=(106.4, 45, 0), z0=0) | cut(cyl(1.7, 30), at=[(63.5, 4.5, 3), (63.5, 53.5, 3), (143.5, 4.5, 3), (143.5, 53.5, 3)]) | cut(cyl(2.2, 30), at=[(201.5, 10, 3), (201.5, 55, 3), (201.5, 96, 3), (6, 10, 3), (6, 55, 3), (6, 85, 3)]) | mat("black_cut", color=(0.06, 0.06, 0.07), roughness=0.2)
 bottom_2 = box(463.79999999999995, 130, bot_t, at=(445.5, 45, 0), z0=0) | cut(cyl(1.7, 30), at=[(289.5, 4.5, 3), (289.5, 53.5, 3), (369.5, 4.5, 3), (369.5, 53.5, 3), (521.5, 4.5, 3), (521.5, 53.5, 3), (601.5, 4.5, 3), (601.5, 53.5, 3)]) | cut(cyl(2.2, 30), at=[(225.5, 10, 3), (225.5, 55, 3), (225.5, 96, 3), (433.5, 10, 3), (433.5, 55, 3), (433.5, 96, 3), (457.5, 10, 3), (457.5, 55, 3), (457.5, 96, 3), (665.5, 10, 3), (665.5, 55, 3), (665.5, 96, 3)]) | mat("black_cut", color=(0.06, 0.06, 0.07), roughness=0.2)
-bottom_3 = box(463.80000000000007, 130, bot_t, at=(909.5, 45, 0), z0=0) | cut(cyl(1.7, 30), at=[(951.5, -7, 3), (951.5, 71, 3), (1099.5, -7, 3), (1099.5, 71, 3), (707.0, 4.5, 3), (707.0, 53.5, 3), (787.0, 4.5, 3), (787.0, 53.5, 3)]) | cut(cyl(2.2, 30), at=[(689.5, 10, 3), (689.5, 55, 3), (689.5, 96, 3), (897.5, 10, 3), (897.5, 55, 3), (897.5, 96, 3), (921.5, 10, 3), (921.5, 55, 3), (921.5, 96, 3), (1129.5, 10, 3), (1129.5, 55, 3), (1129.5, 96, 3)]) | mat("black_cut", color=(0.06, 0.06, 0.07), roughness=0.2)
+bottom_3 = box(463.80000000000007, 130, bot_t, at=(909.5, 45, 0), z0=0) | cut(cyl(1.7, 30), at=[(951.5, -7, 3), (951.5, 71, 3), (1099.5, -7, 3), (1099.5, 71, 3), (707.0, 4.5, 3), (707.0, 53.5, 3), (787.0, 4.5, 3), (787.0, 53.5, 3), (858.0, 6, 3), (858.0, 60, 3), (948.0, 91, 3), (1002.0, 91, 3)]) | cut(cyl(2.2, 30), at=[(689.5, 10, 3), (689.5, 55, 3), (689.5, 96, 3), (897.5, 10, 3), (897.5, 55, 3), (897.5, 96, 3), (921.5, 10, 3), (921.5, 55, 3), (921.5, 96, 3), (1129.5, 10, 3), (1129.5, 55, 3), (1129.5, 96, 3)]) | cut(box(16, 41, 30), at=[(858.0, 33, 3)]) | cut(box(41, 14.5, 30), at=[(975.0, 91, 3)]) | mat("black_cut", color=(0.06, 0.06, 0.07), roughness=0.2)
 bottom_4 = box(463.8000000000002, 130, bot_t, at=(1373.5, 45, 0), z0=0) | cut(cyl(1.7, 30), at=[(1171.5, 4.5, 3), (1171.5, 53.5, 3), (1251.5, 4.5, 3), (1251.5, 53.5, 3), (1263.5, 4.5, 3), (1263.5, 53.5, 3), (1343.5, 4.5, 3), (1343.5, 53.5, 3), (1449.5, 4.5, 3), (1449.5, 53.5, 3), (1529.5, 4.5, 3), (1529.5, 53.5, 3)]) | cut(cyl(2.2, 30), at=[(1153.5, 10, 3), (1153.5, 55, 3), (1153.5, 96, 3), (1361.5, 10, 3), (1361.5, 55, 3), (1361.5, 96, 3), (1385.5, 10, 3), (1385.5, 55, 3), (1385.5, 96, 3), (1593.5, 10, 3), (1593.5, 55, 3), (1593.5, 96, 3)]) | mat("black_cut", color=(0.06, 0.06, 0.07), roughness=0.2)
 bottom_5 = box(243.0, 130, bot_t, at=(1727.1, 45, 0), z0=0) | cut(cyl(1.7, 30), at=[(1704.5, 4.5, 3), (1704.5, 53.5, 3), (1784.5, 4.5, 3), (1784.5, 53.5, 3)]) | cut(cyl(2.2, 30), at=[(1617.5, 10, 3), (1617.5, 55, 3), (1617.5, 96, 3), (1842, 10, 3), (1842, 55, 3), (1842, 85, 3)]) | mat("black_cut", color=(0.06, 0.06, 0.07), roughness=0.2)
 front_1 = box(446.0, 6, 44.6, at=(222.39999999999998, -17, 28.5)) | mat("black_cut", color=(0.06, 0.06, 0.07), roughness=0.2)
 back_1 = box(446.0, 6, 44.6, at=(222.39999999999998, 107, 28.5)) | cut(cyl(1.7, 30, axis=y), at=[(207.5, 107, 11), (207.5, 107, 46), (219.5, 107, 11), (219.5, 107, 46), (439.5, 107, 11), (439.5, 107, 46), (6, 107, 11), (6, 107, 46)]) | cut(box(4, 30, 24), at=[(305.5, 107, 28.5), (317.5, 107, 28.5), (329.5, 107, 28.5), (341.5, 107, 28.5), (353.5, 107, 28.5)]) | mat("black_cut", color=(0.06, 0.06, 0.07), roughness=0.2)
 front_2 = box(463.79999999999995, 6, 44.6, at=(677.5, -17, 28.5)) | mat("black_cut", color=(0.06, 0.06, 0.07), roughness=0.2)
-back_2 = box(463.79999999999995, 6, 44.6, at=(677.5, 107, 28.5)) | cut(cyl(1.7, 30, axis=y), at=[(451.5, 107, 11), (451.5, 107, 46), (671.5, 107, 11), (671.5, 107, 46), (683.5, 107, 11), (683.5, 107, 46), (903.5, 107, 11), (903.5, 107, 46), (775.0, 107, 18.5), (775.0, 107, 38.5), (885.0, 107, 18.5), (885.0, 107, 38.5)]) | cut(box(4, 30, 24), at=[(537.5, 107, 28.5), (549.5, 107, 28.5), (561.5, 107, 28.5), (573.5, 107, 28.5), (585.5, 107, 28.5), (711, 107, 28.5), (723, 107, 28.5), (735, 107, 28.5), (747, 107, 28.5), (759, 107, 28.5)]) | cut(box(96, 30, 26), at=[(830.0, 107, 28.5)]) | mat("black_cut", color=(0.06, 0.06, 0.07), roughness=0.2)
+back_2 = box(463.79999999999995, 6, 44.6, at=(677.5, 107, 28.5)) | cut(cyl(1.7, 30, axis=y), at=[(451.5, 107, 11), (451.5, 107, 46), (671.5, 107, 11), (671.5, 107, 46), (683.5, 107, 11), (683.5, 107, 46), (903.5, 107, 11), (903.5, 107, 46)]) | cut(box(4, 30, 24), at=[(537.5, 107, 28.5), (549.5, 107, 28.5), (561.5, 107, 28.5), (573.5, 107, 28.5), (585.5, 107, 28.5), (769.5, 107, 28.5), (781.5, 107, 28.5), (793.5, 107, 28.5), (805.5, 107, 28.5), (817.5, 107, 28.5)]) | mat("black_cut", color=(0.06, 0.06, 0.07), roughness=0.2)
 front_3 = box(463.80000000000007, 6, 44.6, at=(1141.5, -17, 28.5)) | mat("black_cut", color=(0.06, 0.06, 0.07), roughness=0.2)
-back_3 = box(463.80000000000007, 6, 44.6, at=(1141.5, 107, 28.5)) | cut(cyl(1.7, 30, axis=y), at=[(915.5, 107, 11), (915.5, 107, 46), (1135.5, 107, 11), (1135.5, 107, 46), (1147.5, 107, 11), (1147.5, 107, 46), (1367.5, 107, 11), (1367.5, 107, 46), (944.5, 107, 18.5), (944.5, 107, 38.5), (1100.5, 107, 18.5), (1100.5, 107, 38.5)]) | cut(box(4, 30, 24), at=[(1233.5, 107, 28.5), (1245.5, 107, 28.5), (1257.5, 107, 28.5), (1269.5, 107, 28.5), (1281.5, 107, 28.5)]) | cut(box(144, 30, 28), at=[(1022.5, 107, 28.5)]) | mat("black_cut", color=(0.06, 0.06, 0.07), roughness=0.2)
+back_3 = box(463.80000000000007, 6, 44.6, at=(1141.5, 107, 28.5)) | cut(cyl(1.7, 30, axis=y), at=[(915.5, 107, 11), (915.5, 107, 46), (1135.5, 107, 11), (1135.5, 107, 46), (1147.5, 107, 11), (1147.5, 107, 46), (1367.5, 107, 11), (1367.5, 107, 46)]) | cut(box(4, 30, 24), at=[(1233.5, 107, 28.5), (1245.5, 107, 28.5), (1257.5, 107, 28.5), (1269.5, 107, 28.5), (1281.5, 107, 28.5)]) | mat("black_cut", color=(0.06, 0.06, 0.07), roughness=0.2)
 front_4 = box(475.0, 6, 44.6, at=(1611.1, -17, 28.5)) | mat("black_cut", color=(0.06, 0.06, 0.07), roughness=0.2)
 back_4 = box(475.0, 6, 44.6, at=(1611.1, 107, 28.5)) | cut(cyl(1.7, 30, axis=y), at=[(1379.5, 107, 11), (1379.5, 107, 46), (1599.5, 107, 11), (1599.5, 107, 46), (1611.5, 107, 11), (1611.5, 107, 46), (1842, 107, 11), (1842, 107, 46)]) | cut(box(4, 30, 24), at=[(1465.5, 107, 28.5), (1477.5, 107, 28.5), (1489.5, 107, 28.5), (1501.5, 107, 28.5), (1513.5, 107, 28.5)]) | mat("black_cut", color=(0.06, 0.06, 0.07), roughness=0.2)
 upright_left_lower = f_lower(0, 1) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
@@ -105,8 +138,8 @@ rib_5 = f_rib(1141.5) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0
 rib_6 = f_rib(1373.5) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
 rib_7 = f_rib(1605.5) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
 tray = f_tray(1025.5) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
-io_plate = f_io(1022.5) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
-power_plate = f_power(830.0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+grommet = f_grommet(858.0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+grommet_io = f_grommet_io(975.0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
 trunk_channel = f_channel(1025.5) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
 standoff_1 = f_standoff(63.5, 4.5, bot_t) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
 standoff_2 = f_standoff(63.5, 53.5, bot_t) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
@@ -144,6 +177,109 @@ standoff_33 = f_standoff(989.5, -4, bot_t + 3) | mat("black_print", color=(0.13,
 standoff_34 = f_standoff(989.5, 68, bot_t + 3) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
 standoff_35 = f_standoff(1061.5, -4, bot_t + 3) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
 standoff_36 = f_standoff(1061.5, 68, bot_t + 3) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+_lo = f_clo(0, 22, 22)
+_hi = f_chi(0, 22, 22)
+_lo_left = f_clo(0, 27, 22)
+_hi_left = f_chi(0, 27, 22)
+_lo_right = f_clo(0, 22, 27)
+_hi_right = f_chi(0, 22, 27)
+_strip = f_strip(0)
+led_lower_1 = _lo_left | move(25, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_1 = _hi_left | move(25, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_1 = _strip | move(25, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_2 = _lo | move(83, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_2 = _hi | move(83, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_2 = _strip | move(83, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_3 = _lo | move(141, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_3 = _hi | move(141, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_3 = _strip | move(141, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_4 = _lo | move(199, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_4 = _hi | move(199, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_4 = _strip | move(199, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_5 = _lo | move(257, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_5 = _hi | move(257, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_5 = _strip | move(257, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_6 = _lo | move(315, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_6 = _hi | move(315, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_6 = _strip | move(315, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_7 = _lo | move(373, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_7 = _hi | move(373, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_7 = _strip | move(373, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_8 = _lo | move(431, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_8 = _hi | move(431, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_8 = _strip | move(431, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_9 = _lo | move(489, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_9 = _hi | move(489, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_9 = _strip | move(489, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_10 = _lo | move(547, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_10 = _hi | move(547, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_10 = _strip | move(547, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_11 = _lo | move(605, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_11 = _hi | move(605, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_11 = _strip | move(605, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_12 = _lo | move(663, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_12 = _hi | move(663, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_12 = _strip | move(663, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_13 = _lo | move(721, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_13 = _hi | move(721, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_13 = _strip | move(721, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_14 = _lo | move(779, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_14 = _hi | move(779, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_14 = _strip | move(779, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_15 = _lo | move(837, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_15 = _hi | move(837, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_15 = _strip | move(837, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_16 = _lo | move(895, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_16 = _hi | move(895, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_16 = _strip | move(895, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_17 = _lo | move(953, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_17 = _hi | move(953, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_17 = _strip | move(953, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_18 = _lo | move(1011, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_18 = _hi | move(1011, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_18 = _strip | move(1011, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_19 = _lo | move(1069, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_19 = _hi | move(1069, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_19 = _strip | move(1069, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_20 = _lo | move(1127, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_20 = _hi | move(1127, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_20 = _strip | move(1127, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_21 = _lo | move(1185, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_21 = _hi | move(1185, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_21 = _strip | move(1185, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_22 = _lo | move(1243, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_22 = _hi | move(1243, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_22 = _strip | move(1243, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_23 = _lo | move(1301, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_23 = _hi | move(1301, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_23 = _strip | move(1301, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_24 = _lo | move(1359, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_24 = _hi | move(1359, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_24 = _strip | move(1359, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_25 = _lo | move(1417, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_25 = _hi | move(1417, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_25 = _strip | move(1417, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_26 = _lo | move(1475, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_26 = _hi | move(1475, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_26 = _strip | move(1475, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_27 = _lo | move(1533, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_27 = _hi | move(1533, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_27 = _strip | move(1533, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_28 = _lo | move(1591, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_28 = _hi | move(1591, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_28 = _strip | move(1591, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_29 = _lo | move(1649, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_29 = _hi | move(1649, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_29 = _strip | move(1649, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_30 = _lo | move(1707, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_30 = _hi | move(1707, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_30 = _strip | move(1707, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_31 = _lo | move(1765, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_31 = _hi | move(1765, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_31 = _strip | move(1765, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
+led_lower_32 = _lo_right | move(1823, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+led_upper_32 = _hi_right | move(1823, 0, 0) | mat("black_print", color=(0.13, 0.13, 0.15), roughness=0.75)
+strip_32 = _strip | move(1823, 0, 0) | mat("strip", color=(0.9, 0.9, 0.85), roughness=0.5)
 bay_1 = f_bay(58.5) | mat("pcb", color=(0.1, 0.4, 0.2), roughness=0.5)
 plug_1 = f_plug(58.5) | mat("plug", color=(0.75, 0.75, 0.78), roughness=0.5)
 bay_2 = f_bay(284.5) | mat("pcb", color=(0.1, 0.4, 0.2), roughness=0.5)
@@ -162,13 +298,67 @@ bay_8 = f_bay(1699.5) | mat("pcb", color=(0.1, 0.4, 0.2), roughness=0.5)
 plug_8 = f_plug(1699.5) | mat("plug", color=(0.75, 0.75, 0.78), roughness=0.5)
 main_board = f_main(1025.5) | mat("pcb", color=(0.1, 0.4, 0.2), roughness=0.5)
 main_plugs = f_mplugs(1025.5) | mat("plug", color=(0.75, 0.75, 0.78), roughness=0.5)
-jacks = f_jacks(1022.5) | mat("plug", color=(0.75, 0.75, 0.78), roughness=0.5)
-sb_a = f_sb(806.0) | mat("plug", color=(0.75, 0.75, 0.78), roughness=0.5)
-sb_b = f_sb(854.0) | mat("plug", color=(0.75, 0.75, 0.78), roughness=0.5)
-trunk_a1 = tube([(798.0, 82.9, 30), (798.0, 72, 30), (785.0, 58.9, 36.55), (130, 58.9, 36.55)], r=2.7) | mat("wire_1", color=(0.75, 0.1, 0.1), roughness=0.6)
-trunk_a2 = tube([(814.0, 82.9, 30), (814.0, 68, 30), (800.0, 53.2, 36.55), (130, 53.2, 36.55)], r=2.7) | mat("wire_2", color=(0.02, 0.02, 0.02), roughness=0.6)
-trunk_b1 = tube([(862.0, 82.9, 30), (862.0, 26, 30), (875.0, 13.8, 36.55), (1166, 13.8, 36.55), (1226, 58.9, 36.55), (1775, 58.9, 36.55)], r=2.7) | mat("wire_1", color=(0.75, 0.1, 0.1), roughness=0.6)
-trunk_b2 = tube([(846.0, 82.9, 30), (846.0, 21, 30), (860.0, 8.2, 36.55), (1168, 8.2, 36.55), (1228, 53.2, 36.55), (1775, 53.2, 36.55)], r=2.7) | mat("wire_2", color=(0.02, 0.02, 0.02), roughness=0.6)
+trunk_a1_4 = tube([(858.00, 47.70, -10.00), (858.00, 47.70, 14.55), (857.20, 47.70, 18.67), (854.90, 47.70, 22.20), (845.36, 47.70, 32.05), (842.48, 48.21, 34.45), (839.38, 49.69, 36.01), (836.41, 51.96, 36.55), (829.30, 58.54, 36.55), (828.52, 59.19, 36.55), (820.64, 64.86, 36.55), (817.64, 67.02, 35.82), (815.10, 68.85, 33.72), (813.40, 70.07, 30.59), (812.80, 70.50, 26.90), (812.80, 70.50, 22.05), (812.80, 69.66, 17.84), (812.80, 67.28, 14.27), (812.80, 63.71, 11.89), (812.80, 59.50, 11.05), (812.80, 49.10, 11.05)], r=2.7) | mat("wire_5v", color=(0.75, 0.1, 0.1), roughness=0.6)
+trunk_a1_3 = tube([(805.50, 49.10, 11.05), (805.50, 59.50, 11.05), (805.50, 63.71, 11.89), (805.50, 67.28, 14.27), (805.50, 69.66, 17.84), (805.50, 70.50, 22.05), (805.50, 70.50, 26.90), (804.90, 70.07, 30.59), (803.20, 68.85, 33.72), (800.66, 67.02, 35.82), (797.66, 64.86, 36.55), (792.38, 61.07, 36.55), (789.33, 59.53, 36.55), (785.96, 59.00, 36.55), (646.84, 59.00, 36.55), (643.47, 59.53, 36.55), (640.42, 61.07, 36.55), (635.14, 64.86, 36.55), (632.14, 67.02, 35.82), (629.60, 68.85, 33.72), (627.90, 70.07, 30.59), (627.30, 70.50, 26.90), (627.30, 70.50, 22.05), (627.30, 69.66, 17.84), (627.30, 67.28, 14.27), (627.30, 63.71, 11.89), (627.30, 59.50, 11.05), (627.30, 49.10, 11.05)], r=2.7) | mat("wire_5v", color=(0.75, 0.1, 0.1), roughness=0.6)
+trunk_a1_2 = tube([(620.00, 49.10, 11.05), (620.00, 59.50, 11.05), (620.00, 63.71, 11.89), (620.00, 67.28, 14.27), (620.00, 69.66, 17.84), (620.00, 70.50, 22.05), (620.00, 70.50, 26.90), (619.40, 70.07, 30.59), (617.70, 68.85, 33.72), (615.16, 67.02, 35.82), (612.16, 64.86, 36.55), (606.88, 61.07, 36.55), (603.83, 59.53, 36.55), (600.46, 59.00, 36.55), (414.84, 59.00, 36.55), (411.47, 59.53, 36.55), (408.42, 61.07, 36.55), (403.14, 64.86, 36.55), (400.14, 67.02, 35.82), (397.60, 68.85, 33.72), (395.90, 70.07, 30.59), (395.30, 70.50, 26.90), (395.30, 70.50, 22.05), (395.30, 69.66, 17.84), (395.30, 67.28, 14.27), (395.30, 63.71, 11.89), (395.30, 59.50, 11.05), (395.30, 49.10, 11.05)], r=2.7) | mat("wire_5v", color=(0.75, 0.1, 0.1), roughness=0.6)
+trunk_a1_1 = tube([(388.00, 49.10, 11.05), (388.00, 59.50, 11.05), (388.00, 63.71, 11.89), (388.00, 67.28, 14.27), (388.00, 69.66, 17.84), (388.00, 70.50, 22.05), (388.00, 70.50, 26.90), (387.40, 70.07, 30.59), (385.70, 68.85, 33.72), (383.16, 67.02, 35.82), (380.16, 64.86, 36.55), (374.88, 61.07, 36.55), (371.83, 59.53, 36.55), (368.46, 59.00, 36.55), (188.84, 59.00, 36.55), (185.47, 59.53, 36.55), (182.42, 61.07, 36.55), (177.14, 64.86, 36.55), (174.14, 67.02, 35.82), (171.60, 68.85, 33.72), (169.90, 70.07, 30.59), (169.30, 70.50, 26.90), (169.30, 70.50, 22.05), (169.30, 69.66, 17.84), (169.30, 67.28, 14.27), (169.30, 63.71, 11.89), (169.30, 59.50, 11.05), (169.30, 49.10, 11.05)], r=2.7) | mat("wire_5v", color=(0.75, 0.1, 0.1), roughness=0.6)
+trunk_b1_7 = tube([(858.00, 24.00, -10.00), (858.00, 24.00, 14.46), (858.81, 23.81, 18.66), (861.12, 23.27, 22.22), (871.86, 20.74, 33.31), (874.08, 20.20, 35.07), (876.66, 19.54, 36.17), (879.42, 18.81, 36.55), (896.59, 14.18, 36.55), (898.01, 13.90, 36.55), (899.46, 13.80, 36.55), (1161.37, 13.80, 36.55), (1164.82, 14.35, 36.55), (1167.92, 15.96, 36.55), (1223.08, 56.84, 36.55), (1226.18, 58.45, 36.55), (1229.63, 59.00, 36.55), (1528.46, 59.00, 36.55), (1531.83, 59.53, 36.55), (1534.88, 61.07, 36.55), (1540.16, 64.86, 36.55), (1543.16, 67.02, 35.82), (1545.70, 68.85, 33.72), (1547.40, 70.07, 30.59), (1548.00, 70.50, 26.90), (1548.00, 70.50, 22.05), (1548.00, 69.66, 17.84), (1548.00, 67.28, 14.27), (1548.00, 63.71, 11.89), (1548.00, 59.50, 11.05), (1548.00, 49.10, 11.05)], r=2.7) | mat("wire_5v", color=(0.75, 0.1, 0.1), roughness=0.6)
+trunk_b1_8 = tube([(1555.30, 49.10, 11.05), (1555.30, 59.50, 11.05), (1555.30, 63.71, 11.89), (1555.30, 67.28, 14.27), (1555.30, 69.66, 17.84), (1555.30, 70.50, 22.05), (1555.30, 70.50, 26.90), (1555.90, 70.07, 30.59), (1557.60, 68.85, 33.72), (1560.14, 67.02, 35.82), (1563.14, 64.86, 36.55), (1568.42, 61.07, 36.55), (1571.47, 59.53, 36.55), (1574.84, 59.00, 36.55), (1783.46, 59.00, 36.55), (1786.83, 59.53, 36.55), (1789.88, 61.07, 36.55), (1795.16, 64.86, 36.55), (1798.16, 67.02, 35.82), (1800.70, 68.85, 33.72), (1802.40, 70.07, 30.59), (1803.00, 70.50, 26.90), (1803.00, 70.50, 22.05), (1803.00, 69.66, 17.84), (1803.00, 67.28, 14.27), (1803.00, 63.71, 11.89), (1803.00, 59.50, 11.05), (1803.00, 49.10, 11.05)], r=2.7) | mat("wire_5v", color=(0.75, 0.1, 0.1), roughness=0.6)
+wago_1_1 = box(22.9, 21.1, 10.1, at=(162.0, 38.55, 0), z0=6) | mat("wago", color=(0.95, 0.5, 0.1), roughness=0.5)
+pigtail_1_1 = tube([(154.70, 49.10, 11.05), (154.70, 61.00, 11.05), (154.21, 63.68, 11.26), (152.82, 65.95, 11.87), (150.74, 67.47, 12.78), (148.29, 68.00, 13.85), (142.91, 68.00, 16.20), (140.46, 67.47, 17.27), (138.38, 65.95, 18.18), (136.99, 63.68, 18.79), (136.50, 61.00, 19.00), (136.50, 57.60, 19.00)], r=1.7) | mat("wire_5v", color=(0.75, 0.1, 0.1), roughness=0.6)
+wago_2_1 = box(22.9, 21.1, 10.1, at=(388.0, 38.55, 0), z0=6) | mat("wago", color=(0.95, 0.5, 0.1), roughness=0.5)
+pigtail_2_1 = tube([(380.70, 49.10, 11.05), (380.70, 61.00, 11.05), (380.21, 63.68, 11.26), (378.82, 65.95, 11.87), (376.74, 67.47, 12.78), (374.29, 68.00, 13.85), (368.91, 68.00, 16.20), (366.46, 67.47, 17.27), (364.38, 65.95, 18.18), (362.99, 63.68, 18.79), (362.50, 61.00, 19.00), (362.50, 57.60, 19.00)], r=1.7) | mat("wire_5v", color=(0.75, 0.1, 0.1), roughness=0.6)
+wago_3_1 = box(22.9, 21.1, 10.1, at=(620.0, 38.55, 0), z0=6) | mat("wago", color=(0.95, 0.5, 0.1), roughness=0.5)
+pigtail_3_1 = tube([(612.70, 49.10, 11.05), (612.70, 61.00, 11.05), (612.21, 63.68, 11.26), (610.82, 65.95, 11.87), (608.74, 67.47, 12.78), (606.29, 68.00, 13.85), (600.91, 68.00, 16.20), (598.46, 67.47, 17.27), (596.38, 65.95, 18.18), (594.99, 63.68, 18.79), (594.50, 61.00, 19.00), (594.50, 57.60, 19.00)], r=1.7) | mat("wire_5v", color=(0.75, 0.1, 0.1), roughness=0.6)
+wago_4_1 = box(22.9, 21.1, 10.1, at=(805.5, 38.55, 0), z0=6) | mat("wago", color=(0.95, 0.5, 0.1), roughness=0.5)
+pigtail_4_1 = tube([(798.20, 49.10, 11.05), (798.20, 61.00, 11.05), (797.71, 63.68, 11.26), (796.32, 65.95, 11.87), (794.24, 67.47, 12.78), (791.79, 68.00, 13.85), (786.41, 68.00, 16.20), (783.96, 67.47, 17.27), (781.88, 65.95, 18.18), (780.49, 63.68, 18.79), (780.00, 61.00, 19.00), (780.00, 57.60, 19.00)], r=1.7) | mat("wire_5v", color=(0.75, 0.1, 0.1), roughness=0.6)
+wago_7_1 = box(22.9, 21.1, 10.1, at=(1548.0, 38.55, 0), z0=6) | mat("wago", color=(0.95, 0.5, 0.1), roughness=0.5)
+pigtail_7_1 = tube([(1540.70, 49.10, 11.05), (1540.70, 61.00, 11.05), (1540.21, 63.68, 11.26), (1538.82, 65.95, 11.87), (1536.74, 67.47, 12.78), (1534.29, 68.00, 13.85), (1528.91, 68.00, 16.20), (1526.46, 67.47, 17.27), (1524.38, 65.95, 18.18), (1522.99, 63.68, 18.79), (1522.50, 61.00, 19.00), (1522.50, 57.60, 19.00)], r=1.7) | mat("wire_5v", color=(0.75, 0.1, 0.1), roughness=0.6)
+wago_8_1 = box(22.9, 21.1, 10.1, at=(1803.0, 38.55, 0), z0=6) | mat("wago", color=(0.95, 0.5, 0.1), roughness=0.5)
+pigtail_8_1 = tube([(1795.70, 49.10, 11.05), (1795.70, 61.00, 11.05), (1795.21, 63.68, 11.26), (1793.82, 65.95, 11.87), (1791.74, 67.47, 12.78), (1789.29, 68.00, 13.85), (1783.91, 68.00, 16.20), (1781.46, 67.47, 17.27), (1779.38, 65.95, 18.18), (1777.99, 63.68, 18.79), (1777.50, 61.00, 19.00), (1777.50, 57.60, 19.00)], r=1.7) | mat("wire_5v", color=(0.75, 0.1, 0.1), roughness=0.6)
+splice_5_1 = tube([(1239.5, 59.0, 36.55), (1263.5, 59.0, 36.55)], r=3.7) | mat("splice", color=(0.35, 0.1, 0.4), roughness=0.6)
+pigtail_5_1 = tube([(1251.50, 62.60, 36.55), (1251.50, 63.60, 36.55), (1251.31, 66.24, 36.06), (1250.75, 68.48, 34.67), (1249.92, 69.97, 32.59), (1248.94, 70.50, 30.14), (1247.09, 70.50, 25.50), (1246.10, 69.97, 23.01), (1245.26, 68.45, 20.90), (1244.70, 66.18, 19.49), (1244.50, 63.50, 19.00), (1244.50, 57.60, 19.00)], r=1.7) | mat("wire_5v", color=(0.75, 0.1, 0.1), roughness=0.6)
+splice_6_1 = tube([(1331.5, 59.0, 36.55), (1355.5, 59.0, 36.55)], r=3.7) | mat("splice", color=(0.35, 0.1, 0.4), roughness=0.6)
+pigtail_6_1 = tube([(1343.50, 62.60, 36.55), (1343.50, 63.60, 36.55), (1343.31, 66.24, 36.06), (1342.75, 68.48, 34.67), (1341.92, 69.97, 32.59), (1340.94, 70.50, 30.14), (1339.09, 70.50, 25.50), (1338.10, 69.97, 23.01), (1337.26, 68.45, 20.90), (1336.70, 66.18, 19.49), (1336.50, 63.50, 19.00), (1336.50, 57.60, 19.00)], r=1.7) | mat("wire_5v", color=(0.75, 0.1, 0.1), roughness=0.6)
+trunk_a2_4 = tube([(858.00, 42.00, -10.00), (858.00, 42.00, 14.55), (857.20, 42.00, 18.67), (854.90, 42.00, 22.20), (844.57, 42.00, 32.86), (842.09, 42.23, 34.85), (839.24, 42.91, 36.12), (836.26, 43.97, 36.55), (824.68, 48.80, 36.55), (822.07, 50.34, 36.55), (819.98, 52.53, 36.55), (817.18, 56.42, 36.55), (815.50, 58.74, 35.98), (814.08, 60.72, 34.35), (813.13, 62.04, 31.92), (812.80, 62.50, 28.90), (812.80, 61.93, 25.88), (812.80, 60.30, 23.45), (812.80, 57.87, 21.82), (812.80, 55.00, 21.25), (812.80, 49.10, 21.25)], r=2.7) | mat("wire_gnd", color=(0.02, 0.02, 0.02), roughness=0.6)
+trunk_a2_3 = tube([(805.50, 49.10, 21.25), (805.50, 55.00, 21.25), (805.50, 57.87, 21.82), (805.50, 60.30, 23.45), (805.50, 61.93, 25.88), (805.50, 62.50, 28.90), (805.17, 62.04, 31.92), (804.22, 60.72, 34.35), (802.80, 58.74, 35.98), (801.12, 56.42, 36.55), (799.79, 54.57, 36.55), (797.36, 52.12, 36.55), (794.28, 50.54, 36.55), (790.87, 50.00, 36.55), (641.93, 50.00, 36.55), (638.52, 50.54, 36.55), (635.44, 52.12, 36.55), (633.01, 54.57, 36.55), (631.68, 56.42, 36.55), (630.00, 58.74, 35.98), (628.58, 60.72, 34.35), (627.63, 62.04, 31.92), (627.30, 62.50, 28.90), (627.30, 61.93, 25.88), (627.30, 60.30, 23.45), (627.30, 57.87, 21.82), (627.30, 55.00, 21.25), (627.30, 49.10, 21.25)], r=2.7) | mat("wire_gnd", color=(0.02, 0.02, 0.02), roughness=0.6)
+trunk_a2_2 = tube([(620.00, 49.10, 21.25), (620.00, 55.00, 21.25), (620.00, 57.87, 21.82), (620.00, 60.30, 23.45), (620.00, 61.93, 25.88), (620.00, 62.50, 28.90), (619.67, 62.04, 31.92), (618.72, 60.72, 34.35), (617.30, 58.74, 35.98), (615.62, 56.42, 36.55), (614.29, 54.57, 36.55), (611.86, 52.12, 36.55), (608.78, 50.54, 36.55), (605.37, 50.00, 36.55), (409.93, 50.00, 36.55), (406.52, 50.54, 36.55), (403.44, 52.12, 36.55), (401.01, 54.57, 36.55), (399.68, 56.42, 36.55), (398.00, 58.74, 35.98), (396.58, 60.72, 34.35), (395.63, 62.04, 31.92), (395.30, 62.50, 28.90), (395.30, 61.93, 25.88), (395.30, 60.30, 23.45), (395.30, 57.87, 21.82), (395.30, 55.00, 21.25), (395.30, 49.10, 21.25)], r=2.7) | mat("wire_gnd", color=(0.02, 0.02, 0.02), roughness=0.6)
+trunk_a2_1 = tube([(388.00, 49.10, 21.25), (388.00, 55.00, 21.25), (388.00, 57.87, 21.82), (388.00, 60.30, 23.45), (388.00, 61.93, 25.88), (388.00, 62.50, 28.90), (387.67, 62.04, 31.92), (386.72, 60.72, 34.35), (385.30, 58.74, 35.98), (383.62, 56.42, 36.55), (382.29, 54.57, 36.55), (379.86, 52.12, 36.55), (376.78, 50.54, 36.55), (373.37, 50.00, 36.55), (183.93, 50.00, 36.55), (180.52, 50.54, 36.55), (177.44, 52.12, 36.55), (175.01, 54.57, 36.55), (173.68, 56.42, 36.55), (172.00, 58.74, 35.98), (170.58, 60.72, 34.35), (169.63, 62.04, 31.92), (169.30, 62.50, 28.90), (169.30, 61.93, 25.88), (169.30, 60.30, 23.45), (169.30, 57.87, 21.82), (169.30, 55.00, 21.25), (169.30, 49.10, 21.25)], r=2.7) | mat("wire_gnd", color=(0.02, 0.02, 0.02), roughness=0.6)
+trunk_b2_7 = tube([(858.00, 18.30, -10.00), (858.00, 18.30, 14.46), (858.81, 18.11, 18.66), (861.12, 17.57, 22.22), (871.86, 15.04, 33.31), (874.08, 14.50, 35.07), (876.66, 13.85, 36.17), (879.42, 13.13, 36.55), (896.61, 8.57, 36.55), (898.01, 8.29, 36.55), (899.43, 8.20, 36.55), (1162.64, 8.20, 36.55), (1165.85, 8.68, 36.55), (1168.79, 10.08, 36.55), (1225.21, 48.12, 36.55), (1228.15, 49.52, 36.55), (1231.36, 50.00, 36.55), (1533.37, 50.00, 36.55), (1536.78, 50.54, 36.55), (1539.86, 52.12, 36.55), (1542.29, 54.57, 36.55), (1543.62, 56.42, 36.55), (1545.30, 58.74, 35.98), (1546.72, 60.72, 34.35), (1547.67, 62.04, 31.92), (1548.00, 62.50, 28.90), (1548.00, 61.93, 25.88), (1548.00, 60.30, 23.45), (1548.00, 57.87, 21.82), (1548.00, 55.00, 21.25), (1548.00, 49.10, 21.25)], r=2.7) | mat("wire_gnd", color=(0.02, 0.02, 0.02), roughness=0.6)
+trunk_b2_8 = tube([(1555.30, 49.10, 21.25), (1555.30, 55.00, 21.25), (1555.30, 57.87, 21.82), (1555.30, 60.30, 23.45), (1555.30, 61.93, 25.88), (1555.30, 62.50, 28.90), (1555.63, 62.04, 31.92), (1556.58, 60.72, 34.35), (1558.00, 58.74, 35.98), (1559.68, 56.42, 36.55), (1561.01, 54.57, 36.55), (1563.44, 52.12, 36.55), (1566.52, 50.54, 36.55), (1569.93, 50.00, 36.55), (1788.37, 50.00, 36.55), (1791.78, 50.54, 36.55), (1794.86, 52.12, 36.55), (1797.29, 54.57, 36.55), (1798.62, 56.42, 36.55), (1800.30, 58.74, 35.98), (1801.72, 60.72, 34.35), (1802.67, 62.04, 31.92), (1803.00, 62.50, 28.90), (1803.00, 61.93, 25.88), (1803.00, 60.30, 23.45), (1803.00, 57.87, 21.82), (1803.00, 55.00, 21.25), (1803.00, 49.10, 21.25)], r=2.7) | mat("wire_gnd", color=(0.02, 0.02, 0.02), roughness=0.6)
+wago_1_2 = box(22.9, 21.1, 10.1, at=(162.0, 38.55, 0), z0=16.200000000000003) | mat("wago", color=(0.95, 0.5, 0.1), roughness=0.5)
+pigtail_1_2 = tube([(154.70, 49.10, 21.25), (154.70, 67.00, 21.25), (154.17, 69.68, 21.20), (152.66, 71.95, 21.05), (150.40, 73.47, 20.83), (147.73, 74.00, 20.58), (138.37, 74.00, 19.67), (135.70, 73.47, 19.42), (133.44, 71.95, 19.20), (131.93, 69.68, 19.05), (131.40, 67.00, 19.00), (131.40, 57.60, 19.00)], r=1.7) | mat("wire_gnd", color=(0.02, 0.02, 0.02), roughness=0.6)
+wago_2_2 = box(22.9, 21.1, 10.1, at=(388.0, 38.55, 0), z0=16.200000000000003) | mat("wago", color=(0.95, 0.5, 0.1), roughness=0.5)
+pigtail_2_2 = tube([(380.70, 49.10, 21.25), (380.70, 67.00, 21.25), (380.17, 69.68, 21.20), (378.66, 71.95, 21.05), (376.40, 73.47, 20.83), (373.73, 74.00, 20.58), (364.37, 74.00, 19.67), (361.70, 73.47, 19.42), (359.44, 71.95, 19.20), (357.93, 69.68, 19.05), (357.40, 67.00, 19.00), (357.40, 57.60, 19.00)], r=1.7) | mat("wire_gnd", color=(0.02, 0.02, 0.02), roughness=0.6)
+wago_3_2 = box(22.9, 21.1, 10.1, at=(620.0, 38.55, 0), z0=16.200000000000003) | mat("wago", color=(0.95, 0.5, 0.1), roughness=0.5)
+pigtail_3_2 = tube([(612.70, 49.10, 21.25), (612.70, 67.00, 21.25), (612.17, 69.68, 21.20), (610.66, 71.95, 21.05), (608.40, 73.47, 20.83), (605.73, 74.00, 20.58), (596.37, 74.00, 19.67), (593.70, 73.47, 19.42), (591.44, 71.95, 19.20), (589.93, 69.68, 19.05), (589.40, 67.00, 19.00), (589.40, 57.60, 19.00)], r=1.7) | mat("wire_gnd", color=(0.02, 0.02, 0.02), roughness=0.6)
+wago_4_2 = box(22.9, 21.1, 10.1, at=(805.5, 38.55, 0), z0=16.200000000000003) | mat("wago", color=(0.95, 0.5, 0.1), roughness=0.5)
+pigtail_4_2 = tube([(798.20, 49.10, 21.25), (798.20, 67.00, 21.25), (797.67, 69.68, 21.20), (796.16, 71.95, 21.05), (793.90, 73.47, 20.83), (791.23, 74.00, 20.58), (781.87, 74.00, 19.67), (779.20, 73.47, 19.42), (776.94, 71.95, 19.20), (775.43, 69.68, 19.05), (774.90, 67.00, 19.00), (774.90, 57.60, 19.00)], r=1.7) | mat("wire_gnd", color=(0.02, 0.02, 0.02), roughness=0.6)
+wago_7_2 = box(22.9, 21.1, 10.1, at=(1548.0, 38.55, 0), z0=16.200000000000003) | mat("wago", color=(0.95, 0.5, 0.1), roughness=0.5)
+pigtail_7_2 = tube([(1540.70, 49.10, 21.25), (1540.70, 67.00, 21.25), (1540.17, 69.68, 21.20), (1538.66, 71.95, 21.05), (1536.40, 73.47, 20.83), (1533.73, 74.00, 20.58), (1524.37, 74.00, 19.67), (1521.70, 73.47, 19.42), (1519.44, 71.95, 19.20), (1517.93, 69.68, 19.05), (1517.40, 67.00, 19.00), (1517.40, 57.60, 19.00)], r=1.7) | mat("wire_gnd", color=(0.02, 0.02, 0.02), roughness=0.6)
+wago_8_2 = box(22.9, 21.1, 10.1, at=(1803.0, 38.55, 0), z0=16.200000000000003) | mat("wago", color=(0.95, 0.5, 0.1), roughness=0.5)
+pigtail_8_2 = tube([(1795.70, 49.10, 21.25), (1795.70, 67.00, 21.25), (1795.17, 69.68, 21.20), (1793.66, 71.95, 21.05), (1791.40, 73.47, 20.83), (1788.73, 74.00, 20.58), (1779.37, 74.00, 19.67), (1776.70, 73.47, 19.42), (1774.44, 71.95, 19.20), (1772.93, 69.68, 19.05), (1772.40, 67.00, 19.00), (1772.40, 57.60, 19.00)], r=1.7) | mat("wire_gnd", color=(0.02, 0.02, 0.02), roughness=0.6)
+splice_5_2 = tube([(1223.4, 50.0, 36.55), (1247.4, 50.0, 36.55)], r=3.7) | mat("splice", color=(0.35, 0.1, 0.4), roughness=0.6)
+pigtail_5_2 = tube([(1235.40, 50.00, 40.15), (1235.40, 50.00, 41.15), (1235.47, 50.28, 42.62), (1235.67, 51.10, 43.87), (1235.96, 52.31, 44.71), (1236.31, 53.74, 45.00), (1237.75, 59.70, 45.00), (1238.38, 62.30, 44.47), (1238.92, 64.51, 42.95), (1239.27, 65.98, 40.68), (1239.40, 66.50, 38.00), (1239.40, 66.50, 26.00), (1239.40, 65.97, 23.32), (1239.40, 64.45, 21.05), (1239.40, 62.18, 19.53), (1239.40, 59.50, 19.00), (1239.40, 57.60, 19.00)], r=1.7) | mat("wire_gnd", color=(0.02, 0.02, 0.02), roughness=0.6)
+splice_6_2 = tube([(1315.4, 50.0, 36.55), (1339.4, 50.0, 36.55)], r=3.7) | mat("splice", color=(0.35, 0.1, 0.4), roughness=0.6)
+pigtail_6_2 = tube([(1327.40, 50.00, 40.15), (1327.40, 50.00, 41.15), (1327.47, 50.28, 42.62), (1327.67, 51.10, 43.87), (1327.96, 52.31, 44.71), (1328.31, 53.74, 45.00), (1329.75, 59.70, 45.00), (1330.38, 62.30, 44.47), (1330.92, 64.51, 42.95), (1331.27, 65.98, 40.68), (1331.40, 66.50, 38.00), (1331.40, 66.50, 26.00), (1331.40, 65.97, 23.32), (1331.40, 64.45, 21.05), (1331.40, 62.18, 19.53), (1331.40, 59.50, 19.00), (1331.40, 57.60, 19.00)], r=1.7) | mat("wire_gnd", color=(0.02, 0.02, 0.02), roughness=0.6)
+trunk_f1 = tube([(858.00, 31.70, -10.00), (858.00, 31.70, 15.76), (858.58, 31.70, 18.76), (860.25, 31.70, 21.33), (872.48, 31.70, 33.95), (874.25, 31.83, 35.35), (876.28, 32.23, 36.25), (878.43, 32.84, 36.55), (928.77, 49.59, 36.55), (930.02, 49.90, 36.55), (931.30, 50.00, 36.55), (993.50, 50.00, 36.55), (996.56, 50.61, 36.55), (999.16, 52.34, 36.55), (1000.89, 54.94, 36.55), (1001.50, 58.00, 36.55), (1001.50, 75.63, 36.55), (1001.50, 78.45, 35.99), (1001.50, 80.84, 34.39), (1001.50, 82.44, 32.00), (1001.50, 83.00, 29.02), (1001.50, 82.44, 26.05), (1001.50, 80.84, 23.66), (1001.50, 78.45, 22.06), (1001.50, 75.63, 21.50), (1001.50, 73.30, 21.50)], r=1.2) | mat("wire_5v", color=(0.75, 0.1, 0.1), roughness=0.6)
+trunk_f2 = tube([(858.00, 34.30, -10.00), (858.00, 34.30, 15.76), (858.58, 34.30, 18.76), (860.25, 34.30, 21.33), (872.46, 34.30, 33.93), (874.23, 34.44, 35.34), (876.28, 34.87, 36.24), (878.44, 35.53, 36.55), (928.69, 53.53, 36.55), (930.02, 53.88, 36.55), (931.39, 54.00, 36.55), (988.40, 54.00, 36.55), (991.46, 54.61, 36.55), (994.06, 56.34, 36.55), (995.79, 58.94, 36.55), (996.40, 62.00, 36.55), (996.40, 75.63, 36.55), (996.40, 78.45, 35.99), (996.40, 80.84, 34.39), (996.40, 82.44, 32.00), (996.40, 83.00, 29.02), (996.40, 82.44, 26.05), (996.40, 80.84, 23.66), (996.40, 78.45, 22.06), (996.40, 75.63, 21.50), (996.40, 73.30, 21.50)], r=1.2) | mat("wire_gnd", color=(0.02, 0.02, 0.02), roughness=0.6)
+data_1 = tube([(937.20, 62.30, 22.70), (936.20, 62.30, 22.70), (934.21, 62.30, 22.58), (932.26, 62.30, 22.21), (930.12, 62.30, 21.68), (927.68, 61.95, 21.15), (925.39, 60.94, 20.81), (923.44, 59.35, 20.70), (883.93, 17.05, 20.70), (879.70, 13.61, 20.70), (874.71, 11.44, 20.70), (869.31, 10.70, 20.70), (847.37, 10.70, 20.70), (843.10, 11.16, 20.70), (839.03, 12.53, 20.70), (819.97, 21.27, 20.70), (815.90, 22.64, 20.70), (811.63, 23.10, 20.70), (121.50, 23.10, 20.70), (113.85, 24.62, 20.68), (107.36, 28.96, 20.63), (103.02, 35.45, 20.54), (101.50, 43.10, 20.44), (101.50, 89.24, 19.85), (100.59, 93.82, 19.79), (98.00, 97.70, 19.74), (94.12, 100.29, 19.71), (89.54, 101.20, 19.70), (84.60, 101.20, 19.70), (81.73, 100.63, 19.70), (79.30, 99.00, 19.70), (77.67, 96.57, 19.70), (77.10, 93.70, 19.70), (77.10, 92.70, 19.70)], r=2.75) | mat("cat5e", color=(0.1, 0.35, 0.75), roughness=0.6)
+data_2 = tube([(937.20, 42.10, 22.70), (936.20, 42.10, 22.70), (934.21, 42.10, 22.58), (932.26, 42.10, 22.21), (930.12, 42.10, 21.68), (926.39, 41.46, 20.95), (923.00, 39.64, 20.70), (883.39, 9.15, 20.70), (877.64, 6.07, 20.70), (871.19, 5.00, 20.70), (845.34, 5.00, 20.70), (841.10, 5.46, 20.70), (837.05, 6.80, 20.70), (817.95, 15.50, 20.70), (813.90, 16.84, 20.70), (809.66, 17.30, 20.70), (378.29, 17.30, 20.70), (375.53, 17.30, 20.89), (372.81, 17.30, 21.47), (358.19, 17.30, 25.63), (355.47, 17.30, 26.21), (352.71, 17.30, 26.40), (334.70, 17.30, 26.40), (331.95, 17.85, 26.40), (329.61, 19.41, 26.40), (328.05, 21.75, 26.40), (327.50, 24.50, 26.40), (327.50, 28.28, 26.40), (327.50, 31.94, 26.06), (327.50, 35.47, 25.06), (327.50, 42.75, 22.25), (327.50, 46.06, 21.29), (327.50, 49.48, 20.92), (327.50, 89.25, 19.98), (326.59, 93.82, 19.87), (324.00, 97.70, 19.78), (320.12, 100.29, 19.72), (315.54, 101.20, 19.70), (310.60, 101.20, 19.70), (307.73, 100.63, 19.70), (305.30, 99.00, 19.70), (303.67, 96.57, 19.70), (303.10, 93.70, 19.70), (303.10, 92.70, 19.70)], r=2.75) | mat("cat5e", color=(0.1, 0.35, 0.75), roughness=0.6)
+data_3 = tube([(937.20, 21.90, 22.70), (936.20, 21.90, 22.70), (934.25, 21.90, 22.91), (932.38, 21.90, 23.54), (930.12, 21.90, 24.59), (926.13, 21.65, 25.94), (921.99, 20.92, 26.40), (880.23, 11.22, 26.40), (877.99, 10.83, 26.40), (875.71, 10.70, 26.40), (847.37, 10.70, 26.40), (843.10, 11.16, 26.40), (839.03, 12.53, 26.40), (819.97, 21.27, 26.40), (815.90, 22.64, 26.40), (811.63, 23.10, 26.40), (579.50, 23.10, 26.40), (571.85, 24.62, 26.27), (565.36, 28.94, 25.90), (561.02, 35.40, 25.34), (559.50, 43.03, 24.69), (559.50, 89.29, 20.72), (558.59, 93.85, 20.33), (556.00, 97.71, 20.00), (552.12, 100.29, 19.78), (547.54, 101.20, 19.70), (542.60, 101.20, 19.70), (539.73, 100.63, 19.70), (537.30, 99.00, 19.70), (535.67, 96.57, 19.70), (535.10, 93.70, 19.70), (535.10, 92.70, 19.70)], r=2.75) | mat("cat5e", color=(0.1, 0.35, 0.75), roughness=0.6)
+data_4 = tube([(937.20, 1.70, 22.70), (936.20, 1.70, 22.70), (934.21, 1.81, 22.75), (932.26, 2.12, 22.92), (920.43, 4.71, 24.25), (918.18, 5.07, 24.46), (915.91, 5.19, 24.61), (878.12, 5.00, 26.39), (845.34, 5.00, 26.40), (841.10, 5.46, 26.40), (837.05, 6.80, 26.40), (817.95, 15.50, 26.40), (813.90, 16.84, 26.40), (809.66, 17.30, 26.40), (795.84, 17.30, 26.40), (793.03, 17.30, 26.60), (790.27, 17.30, 27.19), (775.73, 17.30, 31.41), (772.97, 17.30, 32.00), (770.16, 17.30, 32.20), (752.20, 17.30, 32.20), (749.45, 17.85, 32.20), (747.11, 19.41, 32.20), (745.55, 21.75, 32.20), (745.00, 24.74, 32.20), (745.00, 31.60, 31.07), (745.00, 37.48, 27.82), (745.00, 40.73, 25.22), (745.00, 46.38, 22.04), (745.00, 52.75, 20.84), (745.00, 89.25, 19.98), (744.09, 93.82, 19.87), (741.50, 97.70, 19.78), (737.62, 100.29, 19.72), (733.04, 101.20, 19.70), (728.10, 101.20, 19.70), (725.23, 100.63, 19.70), (722.80, 99.00, 19.70), (721.17, 96.57, 19.70), (720.60, 93.70, 19.70), (720.60, 92.70, 19.70)], r=2.75) | mat("cat5e", color=(0.1, 0.35, 0.75), roughness=0.6)
+data_5 = tube([(1113.80, 61.00, 22.70), (1114.80, 61.00, 22.70), (1116.72, 61.00, 22.97), (1118.50, 61.00, 23.75), (1119.86, 61.00, 24.59), (1121.73, 60.71, 25.56), (1123.58, 59.87, 26.19), (1125.25, 58.56, 26.40), (1154.95, 28.94, 26.40), (1161.43, 24.62, 26.40), (1169.07, 23.10, 26.40), (1189.50, 23.10, 26.40), (1197.15, 24.62, 26.27), (1203.64, 28.94, 25.90), (1207.98, 35.40, 25.34), (1209.50, 43.03, 24.69), (1209.50, 89.29, 20.72), (1208.59, 93.85, 20.33), (1206.00, 97.71, 20.00), (1202.12, 100.29, 19.78), (1197.54, 101.20, 19.70), (1192.60, 101.20, 19.70), (1189.73, 100.63, 19.70), (1187.30, 99.00, 19.70), (1185.67, 96.57, 19.70), (1185.10, 93.70, 19.70), (1185.10, 92.70, 19.70)], r=2.75) | mat("cat5e", color=(0.1, 0.35, 0.75), roughness=0.6)
+data_6 = tube([(1113.80, 40.80, 22.70), (1114.80, 40.80, 22.70), (1116.72, 40.80, 22.97), (1118.50, 40.80, 23.75), (1119.86, 40.80, 24.59), (1122.80, 40.33, 25.93), (1125.74, 38.98, 26.40), (1155.97, 20.29, 26.40), (1161.02, 18.06, 26.40), (1166.48, 17.30, 26.40), (1281.50, 17.30, 26.40), (1289.15, 18.82, 26.28), (1295.64, 23.14, 25.93), (1299.98, 29.61, 25.42), (1301.50, 37.24, 24.81), (1301.50, 89.28, 20.65), (1300.59, 93.84, 20.29), (1298.00, 97.71, 19.98), (1294.12, 100.29, 19.77), (1289.54, 101.20, 19.70), (1284.60, 101.20, 19.70), (1281.73, 100.63, 19.70), (1279.30, 99.00, 19.70), (1277.67, 96.57, 19.70), (1277.10, 93.70, 19.70), (1277.10, 92.70, 19.70)], r=2.75) | mat("cat5e", color=(0.1, 0.35, 0.75), roughness=0.6)
+data_7 = tube([(1113.80, 20.60, 22.70), (1114.80, 20.60, 22.70), (1116.77, 20.60, 22.54), (1118.70, 20.60, 22.07), (1119.86, 20.60, 21.68), (1122.84, 20.65, 20.95), (1125.89, 20.80, 20.70), (1160.14, 23.06, 20.70), (1161.13, 23.09, 20.70), (1467.50, 23.10, 20.70), (1475.15, 24.62, 20.68), (1481.64, 28.96, 20.63), (1485.98, 35.45, 20.54), (1487.50, 43.10, 20.44), (1487.50, 89.24, 19.85), (1486.59, 93.82, 19.79), (1484.00, 97.70, 19.74), (1480.12, 100.29, 19.71), (1475.54, 101.20, 19.70), (1470.60, 101.20, 19.70), (1467.73, 100.63, 19.70), (1465.30, 99.00, 19.70), (1463.67, 96.57, 19.70), (1463.10, 93.70, 19.70), (1463.10, 92.70, 19.70)], r=2.75) | mat("cat5e", color=(0.1, 0.35, 0.75), roughness=0.6)
+data_8 = tube([(1113.80, 0.40, 22.70), (1114.80, 0.40, 22.70), (1116.77, 0.40, 22.54), (1118.70, 0.40, 22.07), (1119.86, 0.40, 21.68), (1122.77, 0.72, 20.95), (1125.63, 1.66, 20.70), (1156.92, 15.57, 20.70), (1160.89, 16.86, 20.70), (1165.05, 17.30, 20.70), (1722.50, 17.30, 20.70), (1730.15, 18.82, 20.68), (1736.64, 23.16, 20.63), (1740.98, 29.65, 20.55), (1742.50, 37.30, 20.46), (1742.50, 89.24, 19.84), (1741.59, 93.82, 19.79), (1739.00, 97.70, 19.74), (1735.12, 100.29, 19.71), (1730.54, 101.20, 19.70), (1725.60, 101.20, 19.70), (1722.73, 100.63, 19.70), (1720.30, 99.00, 19.70), (1718.67, 96.57, 19.70), (1718.10, 93.70, 19.70), (1718.10, 92.70, 19.70)], r=2.75) | mat("cat5e", color=(0.1, 0.35, 0.75), roughness=0.6)
+io_usb = tube([(962.00, 91.00, -10.00), (962.00, 91.00, 16.33), (962.24, 91.12, 17.94), (962.92, 91.46, 19.37), (963.98, 91.99, 20.49), (972.57, 96.29, 26.93), (974.13, 96.82, 27.72), (975.92, 97.00, 28.00), (1016.50, 97.00, 28.00), (1018.41, 96.62, 28.00), (1020.04, 95.54, 28.00), (1021.12, 93.91, 28.00), (1021.50, 92.00, 28.00), (1021.50, 90.80, 28.00)], r=2) | mat("io_wire", color=(0.3, 0.3, 0.33), roughness=0.6)
+io_audio_l = tube([(981.00, 91.00, -10.00), (981.00, 91.00, 15.48), (981.34, 91.07, 17.21), (982.29, 91.29, 18.68), (983.72, 91.60, 19.66), (985.41, 91.98, 20.00), (989.46, 92.88, 20.00), (990.28, 92.99, 20.00), (1042.00, 93.00, 20.00), (1043.91, 93.00, 20.38), (1045.54, 93.00, 21.46), (1046.62, 93.00, 23.09), (1047.00, 93.00, 25.00), (1047.00, 93.00, 30.00), (1047.00, 92.62, 31.91), (1047.00, 91.54, 33.54), (1047.00, 89.91, 34.62), (1047.00, 88.00, 35.00), (1047.00, 73.70, 35.00), (1047.00, 72.05, 34.67), (1047.00, 70.66, 33.74), (1047.00, 69.73, 32.35), (1047.00, 69.40, 30.70), (1047.00, 69.40, 29.70)], r=2.25) | mat("io_wire", color=(0.3, 0.3, 0.33), roughness=0.6)
+io_audio_r = tube([(987.00, 91.00, -10.00), (987.00, 91.00, 11.62), (987.29, 90.90, 13.33), (988.11, 90.63, 14.83), (989.36, 90.21, 15.94), (994.71, 88.43, 19.21), (996.07, 88.11, 19.80), (997.57, 88.00, 20.00), (1046.70, 88.00, 20.00), (1048.61, 88.00, 20.38), (1050.24, 88.00, 21.46), (1051.32, 88.00, 23.09), (1051.70, 88.00, 25.00), (1051.70, 88.00, 30.00), (1051.70, 87.62, 31.91), (1051.70, 86.54, 33.54), (1051.70, 84.91, 34.62), (1051.70, 83.00, 35.00), (1051.70, 73.70, 35.00), (1051.70, 72.05, 34.67), (1051.70, 70.66, 33.74), (1051.70, 69.73, 32.35), (1051.70, 69.40, 30.70), (1051.70, 69.40, 29.70)], r=2.25) | mat("io_wire", color=(0.3, 0.3, 0.33), roughness=0.6)
 
-acrylic = box(W, 75, row_t, at=(W / 2, 37.5, 0), z0=zt) | add(cyl(8, row_t, z0=zt), at=[(54 + 58 * i, 78, 0) for i in range(31)]) | cut(box(8, 80, 30), at=[(54 + 58 * i, 26, zt + 4) for i in range(31)]) | cut(_std, at=[(54 + 58 * i, 78, zt + 4) for i in range(31)]) | array(rows, step=(0, 0, row_pitch)) | mat("acrylic", color=(0.55, 0.85, 1.0, 0.45), roughness=0.1)
-studs = cyl(4, 360, z0=zu - 13) | move(54, 78, 0) | array(31, step=(58, 0, 0)) | mat("steel", color=(0.7, 0.72, 0.75), metallic=0.9, roughness=0.3)
+acrylic = box(W, 75, row_t, at=(W / 2, 37.5, 0), z0=zt) | add(cyl(8, row_t, z0=zt), at=[(54 + 58 * i, 78, 0) for i in range(31)]) | cut(box(8, 84, 30), at=[(54 + 58 * i, 28, zt + 4) for i in range(31)]) | cut(_std, at=[(54 + 58 * i, 78, zt + 4) for i in range(31)]) | array(rows, step=(0, 0, row_pitch)) | mat("acrylic", color=(0.55, 0.85, 1.0, 0.45), roughness=0.1)
+studs = cyl(4, 360, z0=stud_z) | move(54, 78, 0) | array(31, step=(58, 0, 0)) | mat("steel", color=(0.7, 0.72, 0.75), metallic=0.9, roughness=0.3)
+spacers = pipe(7, 4.4, row_pitch - row_t) | move(54, 78, gz(1)) | array(31, step=(58, 0, 0)) | array(rows - 2, step=(0, 0, row_pitch)) | mat("spacer", color=(0.2, 0.2, 0.22), roughness=0.7)
+lock_nuts = pipe(8, 4.2, washer_t) | move(54, 78, zt + row_t + washer_t / 2) | add(pipe(7.5, 4.2, thin_nut_t) | move(54, 78, zt + row_t + washer_t + thin_nut_t / 2)) | array(31, step=(58, 0, 0)) | mat("steel", color=(0.7, 0.72, 0.75), metallic=0.9, roughness=0.3)
+lock_rings = pipe(7, 4.4, ring_t) | move(54, 78, zt + row_pitch - ring_t / 2) | array(31, step=(58, 0, 0)) | mat("spacer", color=(0.2, 0.2, 0.22), roughness=0.7)
+low_nuts = pipe(8, 4.2, washer_t) | move(54, 78, zu - washer_t / 2) | add(pipe(7.5, 4.2, 6.5) | move(54, 78, zu - washer_t - 3.25)) | array(31, step=(58, 0, 0)) | mat("steel", color=(0.7, 0.72, 0.75), metallic=0.9, roughness=0.3)

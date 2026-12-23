@@ -1,2 +1,8 @@
 Item,Goes in,LCSC Part #,Manufacturer,MPN,Qty per board,Qty for 8 boards,Note
-7.5A 32V mini blade fuse,F1 holder,C178942,Littelfuse,029707.5WXNV,1,8,Fit by hand after checking trunk polarity
+5A 32V mini blade fuse,F1 holder,C151093,Littelfuse,0297005.WXNV,1,8,Backup behind the e-fuse. Fit by hand after checking trunk polarity
+1000uF 16V,C1,C106707,AISHI,ERZ1CM102G16OT,1,8,Through hole. Watch polarity
+Mini blade fuse holder,F1,C5249699,Keystone,3568,1,8,Through hole. Holder only
+"3-pole terminal, columns","J_COL1,J_COL2,J_COL3,J_COL4",C480520,Phoenix Contact,1715734,4,32,Through hole
+RJ45 shielded jack,J_DATA1,C464588,Amphenol,RJHSE5385,1,8,Through hole
+"2-pole terminal, trunk",J_TRUNK1,C89120,Phoenix Contact,1711725,1,8,Through hole
+Bare wire loop,TP1,,,,1,8,"Scope ground clip. Bend from solid wire or a resistor lead, 5.08 mm hole spacing"
