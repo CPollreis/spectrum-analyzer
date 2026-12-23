@@ -12,6 +12,23 @@
 
 The topic files win where a note in `notes/` disagrees. The KiCad schematics name this file as their contract, so keep it here.
 
+## Find a circuit
+
+| Circuit | Board | Explained in |
+| --- | --- | --- |
+| [5 V in, fuse, lights](../docs/images/circuit_bay_power.png) | Bay | [LEDs](../docs/design/LEDS.md#what-is-on-a-bay-board) |
+| [E-fuse](../docs/images/circuit_bay_efuse.png) | Bay | [LEDs](../docs/design/LEDS.md#what-is-on-a-bay-board) |
+| [Data buffer](../docs/images/circuit_bay_data.png) | Bay | [LEDs](../docs/design/LEDS.md#what-is-on-a-bay-board) |
+| [Data ground link](../docs/images/circuit_bay_return.png) | Bay | [LEDs](../docs/design/LEDS.md#what-is-on-a-bay-board) |
+
+| Circuit | Board | Explained in |
+| --- | --- | --- |
+| [5 V in and e-fuse](../docs/images/circuit_main_power.png) | Main | [Controller](../docs/design/CONTROLLER.md#power-path) |
+| [3.3 V for the ADC](../docs/images/circuit_main_3v3.png) | Main | [Audio](../docs/design/AUDIO.md#the-converter) |
+| [LED buffers](../docs/images/circuit_buffer.png) | Main | [Controller](../docs/design/CONTROLLER.md#led-buffers) |
+| [Audio input](../docs/images/circuit_audio_in.png) | Main | [Audio](../docs/design/AUDIO.md#input-network) |
+| [ADC](../docs/images/circuit_adc.png) | Main | [Audio](../docs/design/AUDIO.md#the-converter) |
+
 ## The whole system
 
 ```mermaid

@@ -4,6 +4,8 @@
 
 **In short:** a Teensy 4.1 sits in sockets on the main board in bay 5. It reads audio, does the math and sends data to 8 bay boards over 8 network cables.
 
+![Main board with its parts labelled](../images/board_main.png)
+
 | Jump to | Answers |
 | --- | --- |
 | [Mechanical](#mechanical) | Mounting, data cable and USB routes |
@@ -16,6 +18,8 @@
 
 ### Mounting
 
+![Main board on its tray in bay 5, seen from behind](../images/controller_bay5.png)
+
 The main board (128 x 84 mm) sits on a printed tray in bay 5, on 5 mm standoffs. The tray center is 32 mm behind the acrylic front.
 
 | Choice | Why |
@@ -27,6 +31,8 @@ The main board (128 x 84 mm) sits on a printed tray in bay 5, on 5 mm standoffs.
 | Network jacks on the short edges | Bays 1 to 4 on the left, 5 to 8 on the right |
 
 ### Data cables
+
+![Data cable routes](../images/controller_data.png)
 
 8 Cat5e patch cables, 1.5 m at most. Jack J1 goes to bay board 1, J2 to 2, and so on.
 
@@ -63,6 +69,8 @@ The main board (128 x 84 mm) sits on a printed tray in bay 5, on 5 mm standoffs.
 
 ### Power path
 
+![Main board power circuit](../images/circuit_main_power.png)
+
 1. 5 V terminal J9, left of the Teensy, wires from the rear.
 2. E-fuse U8 (TI TPS259470A).
 3. Schottky diode to Teensy VIN.
@@ -72,6 +80,10 @@ The main board (128 x 84 mm) sits on a printed tray in bay 5, on 5 mm standoffs.
 - LED1 lights when the board's 5 V is on.
 
 ### LED buffers
+
+![One of the four buffer chips](../images/circuit_buffer.png)
+
+![Buffer enable circuit](../images/circuit_enable.png)
 
 Four 74AHCT541 chips lift the Teensy's 3.3 V data to 5 V.
 

@@ -14,6 +14,8 @@
 
 ## Mechanical
 
+![Audio cables from the main board to the RCA sockets](../images/audio_route.png)
+
 Two short shielded tails go from the main board (J10, right of the Teensy) through the floor of bay 5. They end in inline RCA sockets under the frame, reached from behind.
 
 | Choice | Why |
@@ -45,6 +47,8 @@ Two short shielded tails go from the main board (J10, right of the Teensy) throu
 
 ### Input network
 
+![Left input circuit](../images/circuit_audio_in.png)
+
 | Item | Value | Why |
 | --- | --- | --- |
 | Divider | 12k and 22k | Clips at 4.5 Vrms, so 2.7 Vrms fits with 4.4 dB to spare |
@@ -55,6 +59,8 @@ Two short shielded tails go from the main board (J10, right of the Teensy) throu
 
 ### The converter
 
+![ADC circuit](../images/circuit_adc.png)
+
 TI PCM1863DBTR, 3.3 V, I2C address 0x4A.
 
 | Choice | Why |
@@ -62,6 +68,10 @@ TI PCM1863DBTR, 3.3 V, I2C address 0x4A.
 | PCM1863 | The PCM1861 was out of stock. The PCM1808 needs a clean 5 V, which we do not have |
 | Own 3.3 V regulator | Keeps LED and Teensy noise out of the audio |
 | Teensy makes the clocks | The Audio library already works this way |
+
+**The 3.3 V regulator:**
+
+![3.3 V analog supply circuit](../images/circuit_main_3v3.png)
 
 By its datasheet the chip needs no setup. Not tested yet.
 

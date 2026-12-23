@@ -1,121 +1,329 @@
 # Assembly
 
-**Do next:** check that every part you need is [off hold](STATUS.md#on-hold-do-the-check-first). Then start with the grommets.
+**Do next:** check that every part you need is [off hold](STATUS.md#on-hold-do-the-check-first). Then do step 1.
 
-| Stage | Job |
+![Exploded view of the whole unit](../images/view_exploded.png)
+
+| Stage | Steps |
 | --- | --- |
-| 1 | [Build and test the base](#build-the-base) |
-| 2 | [Stack the rows](#stack-the-rows), two people |
-| 3 | [Put it on the shelf](#put-it-on-the-shelf), two people |
+| 1 | [Build the base](#build-the-base), 1 to 11 |
+| 2 | [Stack the rows](#stack-the-rows), 12 to 17, two people |
+| 3 | [Fit an LED channel](#fit-an-led-channel), 18 to 20, once per column |
+| 4 | [Close the back](#close-the-back), 21 and 22 |
+| 5 | [Put it on the shelf](#put-it-on-the-shelf), 23 to 26, two people |
+
+**How to read the pictures:** yellow is the part this step adds or talks about. Red arrows show which way it moves. Where a step has colored wires, the labels say what each one is.
 
 **Two rules:**
 - Finish and test everything in the base first. Row 1 buries it.
-- Do not skip the polarity check. A reversed trunk can damage a bay board and its LEDs, even with the fuse fitted.
+- Do not skip step 9, the polarity check. A reversed trunk can damage a bay board and its LEDs, even with the fuse fitted.
 
 ---
 
 ## Build the base
 
-All of this happens before the top plates go on.
+### 1. Screw the ribs to the bottom plates
 
-**A. Cables through the floor**
+![Seven ribs going onto the bottom plates](../images/build_ribs.png)
 
-1. Screw both grommets into `bottom_3`.
-2. Pass the USB tail and audio cables through `grommet_io` before their connectors are fitted. The micro-USB plug itself passes.
-3. Thread the six bare 5 V wires through the power grommet and tie them to its comb.
-4. Crimp the contacts and fit the plugs outside. The plugs do not pass through the slot.
+**You need:** 5 bottom plates, 7 ribs, 42x M4 x 12 flat-head
 
-**B. Boards**
+1. Lay out `bottom_1` to `bottom_5` in order, left to right.
+2. Stand ribs 1, 3, 5 and 7 across the seams. Ribs 2, 4 and 6 go between them.
+3. Screw up from below, 6 screws per rib.
 
-1. Fit the boards. **Leave every bay fuse out.**
-2. Make 32 three-wire pigtails, each long enough to reach 80 mm above its slot.
-3. Crimp their contacts on, but leave the housings off. Label each wire 5V, DATA or GND, and sleeve each contact.
-4. Connect one to every column terminal now. Trunk B later crosses about 7 mm above some of them in bay 6.
+### 2. Fit the tray and the two grommets
 
-**C. Data cables and trunks**
+![Tray and grommets going into bays 4 and 5](../images/build_tray.png)
 
-1. Plug the network cables into the main board only.
-2. Fit the trunk channel over the main board. Feed the trunk B wires through it and tie both ends to ribs 4 and 5.
-3. Connect the trunks to the bay boards.
+**You need:** `tray`, `grommet`, `grommet_io`, 4x M3 x 12 and 4x M3 x 16 flat-head, 8 nuts
 
-**D. Polarity check**
+1. Tray in bay 5: M3 x 12.
+2. Power grommet in the bay 4 slot: M3 x 16, up through the floor.
+3. USB and audio grommet in the bay 5 slot: M3 x 16, up through the floor.
+
+### 3. Pass the cables through the floor
+
+![Power, USB and audio cables passing up through the floor](../images/build_cables.png)
+
+**You need:** six 5 V wires, USB tail, 2 audio cables, 4 mm cable ties
+
+1. Pass the USB tail and audio cables through `grommet_io` before their connectors are fitted. The micro-USB plug itself passes.
+2. Pass the six bare 5 V wires through the power grommet. Tie them to its comb.
+3. Now crimp the contacts and fit the plugs outside. They do not pass through the slot.
+
+### 4. Fit the boards
+
+![Bay boards and main board going onto their standoffs](../images/build_boards.png)
+
+**You need:** 1 main board, 8 bay boards, 36 standoffs, 36x M3 x 16 flat-head and nuts
+
+1. Main board on the tray, 4 screws up through the tray.
+2. Bay boards on the floor, 4 screws each. Boards 5 and 6 both go in bay 6.
+3. **Leave every bay fuse out.**
+
+### 5. Connect the column wires
+
+![Three wires from each column terminal](../images/build_pigtails.png)
+
+**You need:** 32 three-wire pigtails, 22 AWG
+
+1. Cut each one long enough to reach 80 mm above its slot.
+2. Crimp the contacts on, but leave the housings off. Label each wire 5V, DATA or GND, and sleeve each contact.
+3. Connect one to every column terminal now. Trunk B later crosses about 7 mm above some of them in bay 6.
+
+### 6. Plug the data cables into the main board
+
+![Eight data cables from the main board](../images/build_data.png)
+
+**You need:** 8 Cat5e patch cables
+
+1. Plug in the main board end only.
+2. Run each cable to its bay board, through the rib openings.
+3. Leave the bay board ends unplugged.
+
+### 7. Fit the trunk channel
+
+![Trunk channel over the main board](../images/build_trunk_channel.png)
+
+**You need:** `trunk_channel`, 2 cable ties
+
+1. Lay it over the main board, from rib 4 to rib 5.
+2. Feed the trunk B wires through it.
+3. Tie both ends to the ribs.
+
+### 8. Connect the trunks
+
+![Trunk A in red, trunk B in blue, main board feed in green](../images/power_trunks.png)
+
+**You need:** 12 WAGO splices, 4 soldered joints, 14 AWG pigtails
+
+1. Red: trunk A feeds bays 1 to 4.
+2. Blue: trunk B feeds bays 5 to 8.
+3. Green: the main board feed goes to J9.
+4. Splice a short pigtail to each bay board.
+
+Close-up of one bay:
+
+![Splices and cables in bay 4](../images/power_bay4.png)
+
+How to make each splice: [Splices](../design/POWER.md#splices).
+
+### 9. Check the polarity
+
+![Meter probes on the GND and 5V screws](../images/board_bay_meter.png)
+
+**You need:** multimeter
 
 1. Turn the 5 V supply on.
-2. Meter every bay's trunk terminal. 5 V and GND must match the labels.
-3. Turn the supply off. Keep it off until the pigtail housings are on.
+2. Meter every bay board here. The reading must be **positive**, about 5 V. A minus sign means the wires are swapped.
+3. Turn the supply off. Keep it off until step 13.
 
-**E. Close the base**
+### 10. Fit the fuses and the data cables
 
-1. Fit the bay fuses.
-2. Plug in the bay board ends of the network cables.
+![Fuse F1 and the data jack on a bay board](../images/build_fuses.png)
+
+**You need:** 8x 5 A mini blade fuses
+
+1. Fit a fuse in F1 on every bay board.
+2. Plug in the bay board end of every data cable.
 3. Check that every network plug has clicked in. The trunk channel partly covers the bay 4 and bay 8 latches on the main board.
-4. Fit the wall stops: M3 x 12 flat-head up through the top plate into a heat-set insert.
-5. Fit the wall latches: M3 x 16 flat-head, washer and lock nut on top. The arm should turn stiffly.
+
+### 11. Fit the wall stops and latches
+
+![Stop and latch at the back edge of a top plate](../images/build_latches.png)
+
+**You need:** 8 stops with M3 x 12 flat-head and inserts, 8 latches with M3 x 16 flat-head, washers and lock nuts
+
+1. Stop: screw up through the top plate into its insert.
+2. Latch: screw up through the top plate, then washer and lock nut on top. The arm should turn stiffly.
 
 ---
 
 ## Stack the rows
 
-**A. Top plates and LED test**
+### 12. Close the base
 
-1. With the supply off, feed the pigtails up through the slots and screw the top plates down. The screw heads must sit flush.
-2. Push each pigtail's contacts into a 1445022-3 housing.
-3. Turn the supply on and meter every pigtail plug. 5 V and GND must match the strip side.
-4. Plug a spare strip into each one. All 32 columns must light.
-5. Turn the supply off.
+![Top plates going onto the ribs](../images/build_top_plates.png)
+
+**You need:** 4 top plates, 42x M4 x 12 flat-head
+
+1. Check that the supply is off.
+2. Feed each column pigtail up through its slot.
+3. Screw the plates down. The heads must sit flush.
+
+### 13. Fit the plugs and test every column
+
+![Plug housings on the pigtails above the slots](../images/build_housings.png)
+
+**You need:** 32x 1445022-3 housings, a spare strip, multimeter
+
+1. Push the contacts into the housings: 1 = 5V, 2 = DATA, 3 = GND.
+2. Turn the supply on. Meter every plug. 5 V and GND must match the strip side.
+3. Plug the spare strip into each one. All 32 columns must light.
+4. Turn the supply off.
 
 **Stop here if a column fails.** The top plates cannot come off once row 1 is on.
 
-**B. Uprights and studs**
+### 14. Fit the uprights
 
-1. Join each upright with M3 x 8 flat-head screws from the inside, countersunk by hand. A thin nut sits in the outside pocket.
+![Upright in two parts, going onto the base end](../images/build_uprights.png)
+
+**You need:** 4 upright parts, 4x M3 x 8 flat-head, 4 thin M3 nuts, 12x M4 x 12 flat-head
+
+1. Join each upright: screw from the inside, countersunk by hand, with the nut in the outside pocket.
 2. File the screw tips flush, or the acrylic side pieces will not lie flat.
-3. Fit the uprights to the base ends. Do not glue them.
-4. Fit the studs from above, with the nut and washer under the plate, reached through the open back. Set each stud top 336 mm above the plate.
+3. Screw the uprights to the base ends. Do not glue them.
+
+### 15. Fit the studs
+
+![Studs going down into the top plates](../images/build_studs.png)
+
+**You need:** 31 studs, 31 nuts, 31 washers
+
+1. Put each stud in from above.
+2. Reach in through the open back and fit the washer and nut under the plate.
+3. Set each stud top 336 mm above the plate.
 
 The 7 studs just right of a rib need a slim 13 mm spanner from the side.
 
-**C. Rows**
+### 16. Lay row 1 and lock it
 
-1. Lay row 1. Add a washer and thin nut to each stud.
-2. Hold the lower nut and tighten to about 1 Nm. Put a lock ring on each.
-3. Add spacers and rows up to row 20, centered between the uprights. Carry each row on edge or on a plank, **never flat by its ends**.
-4. Fit washers and dome nuts to about 1 Nm, from the middle out. On the 8th and 24th stud from the left (x = 460 and 1388), use an anti-tip strap in place of the washer.
+![Row 1 going down over the studs](../images/build_row1.png)
 
-**D. Finish**
+**You need:** 1 row, 31 washers, 31 thin nuts, 31 lock rings
 
-1. Fit the [LED channels](#fit-an-led-channel) and test them.
-2. Fit the back panels with their covers, then the front strips.
-3. Snap on the back wall.
-4. Fit the black acrylic box last.
+1. Carry the row on edge or on a plank, **never flat by its ends**.
+2. Lower it over the studs. Add a washer and thin nut to each.
+3. Hold the lower nut and tighten to about 1 Nm.
+4. Put a lock ring on each.
+
+### 17. Add rows 2 to 20
+
+![A spacer on every stud, then the next row](../images/build_rows.png)
+
+**You need:** 19 rows, 558 spacers, 31 washers, 31 dome nuts
+
+1. Row 2 goes straight onto the lock rings.
+2. Then a spacer on every stud, then the next row. Repeat to row 20. Keep the rows centered between the uprights.
+3. Finish with washers and dome nuts, about 1 Nm, from the middle out.
+
+![Dome nuts on top, anti-tip straps on studs 8 and 24](../images/build_top_nuts.png)
+
+On the 8th and 24th stud from the left (x = 460 and 1388), use an anti-tip strap in place of the washer.
+
+The order on one stud:
+
+![Every part on one stud, in order](../images/acrylic_stack.png)
+
 
 ---
 
 ## Fit an LED channel
 
-**A. Prepare the strip**
+Do steps 18 to 20 for each column.
+
+### 18. Prepare the strip
+
+![LED strip pressing into the two channel halves](../images/leds_channel.png)
+
+**You need:** 1 LED strip of 20, `led_lower`, `led_upper`, 1445049-3 plug, cable tie
 
 1. Solder about 160 mm of wire to the strip. Trim it on the fit check.
 2. Press the strip into both halves.
-3. Run 5V, DATA and GND down the front of the tail. Cable tie them to its narrow part, with the tie head at the side, so a pull does not reach the solder pads.
-4. Turn the wires under the lower end of the tail and back up behind it. Keep them flat, side by side, in one layer. They enter the 1445049-3 plug from above, with the top of the loop at about z = 102 mm in the CAD.
+3. Run the wires down the front of the tail. Cable tie them to its narrow part, with the tie head at the side, so a pull does not reach the solder pads.
+4. Turn the wires under the tail and back up behind it, flat and side by side.
+5. Fit the plug. The wires enter it from above, with the top of the loop at about z = 102 mm in the CAD.
 
-**B. Fit it**
+### 19. Fit the lower half
+
+![Lower half leaning back, tail going down the slot](../images/build_led_lower.png)
 
 1. Push the pigtail to the back of the slot.
-2. Lean the lower half back, feed its tail and wire loop down the slot, stand it up and push it in until the fingers click.
-3. Fit the upper half.
-4. Join the plug behind the channel. Check that no wire is pinched at the slot edge.
+2. Lean the lower half back. Feed its tail and wire loop down the slot.
+3. Stand it up and push until the fingers click behind the spacers.
 
-The plug pins are 1 = 5V, 2 = DATA, 3 = GND, the same order as the bay board terminal.
+![Finger hooked behind a stud spacer](../images/leds_clip.png)
+
+
+### 20. Fit the upper half and join the plug
+
+![Upper half pushing in above the lower half](../images/build_led_upper.png)
+
+1. Push the upper half in until it clicks.
+2. Join the plug behind the channel.
+3. Check that no wire is pinched at the slot edge.
+4. Test the column.
+
+![Plug joined behind the channel](../images/leds_plug.png)
+
+
+---
+
+## Close the back
+
+### 21. Fit the back panels and front strips
+
+![Back panel and printed cover going onto the back](../images/build_panels.png)
+
+**You need:** 4 back panels, 8 covers, 32x M3 x 16 button-head, 4 front strips, 1 mm foam tape
+
+1. Hold a cover over its back panel. One screw holds both.
+2. Fit the front strips.
+
+### 22. Snap on the back wall
+
+![Back wall pushing on, shown see-through](../images/build_back_wall.png)
+
+**You need:** 2 back wall pieces with 16 clips fitted
+
+1. Turn every latch so its arm points back.
+2. Push the wall straight on until the clips snap onto the spacers.
+3. Turn every latch sideways to lock it.
+
+![Stop in front of the wall, latch behind it](../images/enclosure_latch.png)
+
 
 ---
 
 ## Put it on the shelf
 
-1. Lift with two people, using webbing straps under the base at ribs 2 and 6 (x = 445.5 and 1373.5). Mark both spots. **Never lift by the ends, the acrylic or the studs.**
-2. Put the rubber feet at the front and back edges, clear of the lifting straps.
-3. Fix both anti-tip straps to the wall or heavy furniture before leaving it standing.
+### 23. Set out the riser and supply box
+
+![Five riser blocks and the supply box on the shelf](../images/build_riser.png)
+
+**You need:** 5 riser blocks with rubber pads, the closed supply box
+
+1. Place the blocks at the positions in [Riser](../design/ENCLOSURE.md#riser).
+2. Put the supply box between blocks 1 and 2.
+
+### 24. Lift the frame on
+
+![Lifting the frame at ribs 2 and 6](../images/build_lift.png)
+
+**You need:** 2 people, 2 webbing straps, 8 rubber feet
+
+1. Mark ribs 2 and 6 (x = 445.5 and 1373.5). Put the straps under the base there.
+2. Put the rubber feet at the front and back edges, clear of the straps.
+3. Lift it onto the blocks. **Never lift by the ends, the acrylic or the studs.**
+4. Fix both anti-tip straps to the wall or heavy furniture before leaving it standing.
+
+### 25. Plug it in from behind
+
+![Plugs under bay 4, seen from behind](../images/power_under.png)
+
+1. Join trunk plugs A and B. Match the [labels](../design/POWER.md#label-the-plugs).
+2. Join the main board plug.
+3. Join the USB extension and the RCA cables.
+
+### 26. Fit the black acrylic box
+
+![Side pieces and front panels going on](../images/build_black_box.png)
+
+**You need:** 2 fronts on their backing, 2 side pieces, 12 pins, tape
+
+1. Tape on the side pieces.
+2. Push the front pins into the holes in the blocks.
 
 ---
 

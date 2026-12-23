@@ -14,6 +14,8 @@
 
 ## 1. Printed fit check
 
+![LED channel standing in the printed jig](../images/fit_check.png)
+
 **Goal:** prove that one LED channel, its wires and its plug fit, before cutting 32 slots.
 
 **Print** (white is fine, no supports):
@@ -41,6 +43,8 @@ This does not test a real stack of rows or the MDF slot edges. Check those on th
 ---
 
 ## 2. Cut the MDF
+
+![The 17 MDF frame pieces](../images/mdf_parts.png)
 
 Files are in `cad/cut/`: 6 mm MDF, exact size, no kerf compensation.
 
@@ -86,6 +90,8 @@ Printer: Bambu Lab P1S. Files are in `cad/print/`.
 
 ### How many
 
+![Every printed part](../images/parts_print.png)
+
 **LED channels:** black PETG Basic, on their backs as exported, no supports. About 430 g in total, 13 g per column.
 
 | Part | Count |
@@ -122,6 +128,8 @@ Printer: Bambu Lab P1S. Files are in `cad/print/`.
 
 ## 4. Finish the acrylic
 
+![One row: the front edge is the one to frost](../images/acrylic_row.png)
+
 Frost only the 50 x 9 mm fronts. The slot walls must stay clear and smooth.
 
 **Test on offcuts first:**
@@ -142,6 +150,8 @@ The method is from [this video](https://youtu.be/vpWOu1kNCAI), 12:35 to 13:55. I
 ---
 
 ## 5. Make the black acrylic box
+
+![Fronts, backing and side pieces](../images/enclosure_box.png)
 
 What it is and why: [Enclosure](../design/ENCLOSURE.md#black-acrylic-box-fronts). It is drawn by `cad/riser_cut.py`.
 

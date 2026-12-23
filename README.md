@@ -4,7 +4,7 @@
 
 A physical audio spectrum analyzer: 32 columns by 20 rows of acrylic, lit by 640 LEDs.
 
-![Frame render](cad/render/frame_iso.png)
+![The finished unit](docs/images/view_front.png)
 
 ## How it works
 
@@ -12,6 +12,18 @@ A physical audio spectrum analyzer: 32 columns by 20 rows of acrylic, lit by 640
 2. The Teensy turns it into 32 column heights.
 3. Eight bay boards send data and 5 V to the LEDs, four columns each.
 4. The LEDs light the acrylic rows from behind.
+
+## See it from every side
+
+| | |
+| --- | --- |
+| **Back** | ![Back](docs/images/view_back.png) |
+| **Taken apart** | ![Exploded view](docs/images/view_exploded.png) |
+| **Inside the base** | ![Boards and wires in the base](docs/images/view_inside.png) |
+| **Front, flat** | ![Front](docs/images/view_flat_front.png) |
+| **Top, flat** | ![Top](docs/images/view_flat_top.png) |
+
+The [side view](docs/images/view_flat_side.png) has its own file. Board pictures are in [Boards](hardware/README.md).
 
 ## Design: pick a topic
 
@@ -44,6 +56,8 @@ Needs Python 3 and `sculta` on your PATH.
 1. Edit `cad/common.sculta` (part shapes) or `cad/build.py` (positions and cut parts).
 2. Run `python3 -I cad/build.py`.
 3. Run `python3 -I cad/viewer.py`, then open `cad/viewer.html`.
+4. Run `python3 -I cad/guide.py` to redraw the pictures in these docs. It also needs KiCad, `rsvg-convert` and ImageMagick.
 
-- **Do not hand edit** `cad/frame.sculta`, `cad/cut/`, `cad/print/` or `cad/render/`. They are generated.
+- **Do not hand edit** `cad/frame.sculta`, `cad/cut/`, `cad/print/`, `cad/render/` or `docs/images/`. They are generated.
+- Picture labels are in `cad/guide_pics.py`.
 - The riser and black box use `cad/riser_check.py` and `cad/riser_cut.py`.

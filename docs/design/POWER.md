@@ -4,6 +4,8 @@
 
 **In short:** one 5 V 40 A supply in a metal box under the frame. Two thick trunks feed the LEDs. A thin pair feeds the main board.
 
+![Trunk A in red, trunk B in blue, main board feed in green](../images/power_trunks.png)
+
 | Jump to | Answers |
 | --- | --- |
 | [Mechanical](#mechanical) | Box layout, cable routes, splices |
@@ -16,6 +18,8 @@
 
 ### Where the supply sits
 
+![Supply box and plugs under the frame, seen from behind](../images/power_under.png)
+
 In the riser space under bays 1 and 2, between riser blocks 1 and 2, 15 mm from the wall.
 
 | Choice | Why |
@@ -25,6 +29,8 @@ In the riser space under bays 1 and 2, between riser blocks 1 and 2, 15 mm from 
 | Power enters through the floor of bay 4 | The frame unplugs from below, and no connectors show at the back |
 
 ### Supply box layout (layout E)
+
+![Inside the supply box](../images/power_box.png)
 
 Box: Hammond 1444-1273, 305 x 178 x 76 mm, open side up, on 6 mm stick-on feet. The 1434-127 plate is the lid. 3D positions are in `cad/riser_proposed.sculta`.
 
@@ -82,6 +88,8 @@ Label both halves: "A: BAYS 1-4", "B: BAYS 5-8", "MAIN BOARD", "5 V DC".
 A and B can plug into each other. That is harmless, because both carry the same 5 V, but only the labels tell them apart.
 
 ### Splices
+
+![Splices in bay 4](../images/power_bay4.png)
 
 16 joints connect the trunks to the bay boards: 5 V and GND for 8 boards.
 

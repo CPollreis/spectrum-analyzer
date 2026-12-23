@@ -45,6 +45,8 @@ The FFT itself is built step by step in the [FFT plan](FFT_PLAN.md).
 
 Do this for each bay, the first time.
 
+![Meter probes on the GND and 5V screws](../docs/images/board_bay_meter.png)
+
 1. Take the bay fuse out and unplug the bay end of the data cable.
 2. Turn on 5 V and meter the bay trunk terminal. 5V and GND must match the labels.
 3. Turn 5 V off. Fit the fuse and plug in the data cable.

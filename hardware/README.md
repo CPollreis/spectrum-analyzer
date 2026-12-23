@@ -9,6 +9,12 @@
 | `main_board/` | [Teensy](../docs/design/CONTROLLER.md), [audio input](../docs/design/AUDIO.md), LED data | 128 x 84 mm, 4 layers | 1 |
 | `bay_board/` | [Fused power and data](../docs/design/LEDS.md#electrical) for 4 columns | 90 x 58 mm, 2 layers | 8 |
 
+| Main board | Bay board |
+| --- | --- |
+| ![Main board 3D](../docs/images/board_main_3d.png) | ![Bay board 3D](../docs/images/board_bay_3d.png) |
+| ![Main board top](main_board/main_board_top.png) | ![Bay board top](bay_board/bay_board_top.png) |
+| ![Main board bottom](main_board/main_board_bottom.png) | ![Bay board bottom](bay_board/bay_board_bottom.png) |
+
 Each folder has the KiCad 10 project, a schematic PDF, renders and a `fab/` folder with the order files.
 
 ---
@@ -29,6 +35,8 @@ Through-hole parts are in the hand-fit lists. You solder those.
 
 ## 2. Test the main board
 
+![Main board with its parts labelled](../docs/images/board_main.png)
+
 1. Leave the Teensy out. Connect a current-limited 5 V supply. The +5V test point must read 5 V.
 2. Reverse the supply. The board must stay off.
 3. [Cut the VUSB-VIN trace](../docs/design/CONTROLLER.md#cut-the-vusb-vin-trace) and fit the Teensy.
@@ -36,6 +44,8 @@ Through-hole parts are in the hand-fit lists. You solder those.
 5. Measure the Denon TAPE OUT. It must be 2.7 Vrms at most, and the volume knob must not change it.
 
 ## 3. Test one bay board
+
+![Bay board with its parts labelled](../docs/images/board_bay.png)
 
 1. Run it at the 3.75 A cap. The e-fuse must not trip.
 2. Short an output on purpose. The e-fuse must trip.

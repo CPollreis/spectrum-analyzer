@@ -12,6 +12,8 @@ This topic is mechanical only. The light comes from the [LEDs](LEDS.md).
 
 ### One row
 
+![One acrylic row from above](../images/acrylic_row.png)
+
 | Item | Value |
 | --- | --- |
 | Size | 1848 x 75 mm (86 with the stud tabs) |
@@ -21,6 +23,8 @@ This topic is mechanical only. The light comes from the [LEDs](LEDS.md).
 | Weakest spot | 3.5 mm of acrylic on each side of every stud hole |
 
 ### How the stack is held
+
+![Every part on one stud, in order](../images/acrylic_stack.png)
 
 From bottom to top, on each stud:
 

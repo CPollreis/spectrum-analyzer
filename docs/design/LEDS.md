@@ -4,6 +4,8 @@
 
 **In short:** 640 LEDs in 32 columns of 20. Each strip clips into a printed channel behind the acrylic. Eight small boards feed four columns each.
 
+![Side cut: acrylic row, strip, channel, back wall, plug and bay board](../images/leds_side.png)
+
 | Jump to | Answers |
 | --- | --- |
 | [Mechanical](#mechanical) | How the strips are held, and where the plugs go |
@@ -24,6 +26,10 @@
 | Amount | 3 rolls of 5 m, about 900 LEDs. 640 are used |
 
 ### How a strip is mounted
+
+![Strip pressing into the two channel halves](../images/leds_channel.png)
+
+![Finger hooked behind a stud spacer](../images/leds_clip.png)
 
 1. The strip presses into a printed channel, one channel per column, in two halves.
 2. Small lips on alternating sides hold it.
@@ -51,6 +57,8 @@ The plug joint stands **above** the top plate, behind the channel, in the 13 mm 
 - **Slot fit:** on paper it passes an empty 16 x 10 slot with 0.65 mm to spare per side. It does not pass once the channel tail is in. Not tested.
 
 ### Column wires
+
+![Column wires leaving a bay board](../images/build_pigtails.png)
 
 Each set of three wires takes this route (estimated in the CAD):
 
@@ -82,6 +90,8 @@ Firmware keeps the real numbers lower: 3.75 A per bay and 24 A in total.
 
 ### Why the electronics are split into 1 main board and 8 bay boards
 
+![One main board and eight bay boards](../images/controller_data.png)
+
 | Reason | What it gives |
 | --- | --- |
 | Heavy current stays off the main board | 38.4 A goes from the trunks straight to the bays. Only data crosses the main board |
@@ -103,6 +113,8 @@ WS2812B data speed is fixed at 30 us per LED, plus a 300 us gap per frame. Fewer
 
 ### What is on a bay board
 
+![Bay board with its parts labelled](../images/board_bay.png)
+
 Power flows in this order:
 
 1. 14 AWG pigtail, 150 mm at most, into a 2-pole terminal.
@@ -110,6 +122,24 @@ Power flows in this order:
 3. **D1**, which conducts if the trunk is reversed, so F1 opens instead of the LEDs dying.
 4. **U2**, a 5 A e-fuse (TI TPS25974L).
 5. Four column terminals: 1 = 5V, 2 = DATA, 3 = GND.
+
+**5 V in, fuse and lights:**
+
+![Bay board power input circuit](../images/circuit_bay_power.png)
+
+**E-fuse:**
+
+![Bay board e-fuse circuit](../images/circuit_bay_efuse.png)
+
+**Data buffer, one of four:**
+
+![Bay board data buffer circuit](../images/circuit_bay_data.png)
+
+**Data ground link:** if a trunk GND comes loose, this keeps the LED current off the thin data cable.
+
+![Bay board data ground circuit](../images/circuit_bay_return.png)
+
+**Why these parts:**
 
 | Choice | Why |
 | --- | --- |
@@ -122,6 +152,8 @@ Power flows in this order:
 U2 trips between about 4.5 and 5.4 A, and cuts off above about 5.8 V. These are datasheet calculations, not bench tests.
 
 ### Read the bay board lights
+
+![LED2 and LED3 beside the fuse](../images/board_bay_meter.png)
 
 Unplug the data cable first. With it plugged in, LED2 can light through the data ground while the trunk GND is open.
 

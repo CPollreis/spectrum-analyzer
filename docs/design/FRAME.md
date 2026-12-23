@@ -4,6 +4,8 @@
 
 **In short:** a hollow MDF base holds the electronics. Printed ribs split it into 8 bays. The acrylic stands on top between two printed uprights.
 
+![Exploded view of the whole unit](../images/view_exploded.png)
+
 | Jump to | Answers |
 | --- | --- |
 | [Mechanical](#mechanical) | Sizes, coordinates, why MDF and prints |
@@ -23,6 +25,8 @@
 
 ### Coordinates used everywhere
 
+![x to the right, y to the back, z up](../images/frame_coords.png)
+
 - **x = 0** is the left end of the acrylic, seen from the front.
 - **y = 0** is the acrylic front. y grows toward the back.
 - **z = 0** is the underside of the base.
@@ -40,6 +44,8 @@
 
 ### Uprights
 
+![Upright in two parts](../images/build_uprights.png)
+
 Solid black, 7 mm thick beside the acrylic, 2 mm clear of each end.
 
 **Tight spot:** each is made of two parts, joined by screws at z = 232, beside row 10. Only 2 mm is left to the acrylic there, so the screws must be countersunk by hand. See [Assembly](../build/ASSEMBLY.md#stack-the-rows).
@@ -55,6 +61,8 @@ Solid black, 7 mm thick beside the acrylic, 2 mm clear of each end.
 ## Electrical
 
 ### Where the boards sit
+
+![Board positions by bay](../images/frame_boards.png)
 
 | Board | Place |
 | --- | --- |
