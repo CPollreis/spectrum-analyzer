@@ -16,13 +16,15 @@ BAYX = [58.5, 284.5, 516.5, 702.0, 1166.5, 1258.5, 1444.5, 1699.5]
 holes = [(x + dx, y) for x in BAYX for dx in (5, 85) for y in (4.5, 53.5)]
 K = 0.1      # seam relief per edge
 screws = [(x + d, y) for x in RIBS for d in (-12, 12) for y in (10, 55, 96)] + [(x, y) for x in (6, 1842) for y in (10, 55, 85)]
+FEET = [39.5 + 58 * k for k in range(1, 30, 4)]   # wall stops and latches, middle of each bay
+NW, NH = 11, 12   # notch in the bottom edge of the back wall at each latch
 def piece(name, xs, i, v0, v1, circ, rect):
     a = xs[i] + (K if i else 0.4); b = xs[i + 1] - (K if i < len(xs) - 2 else 0.4)
     return dict(name=name, a=a, b=b, v0=v0, v1=v1,
         c=[c for c in circ if a < c[0] < b], r=[r for r in rect if a < r[0] < b])
 P = []
 for i in range(4):
-    P.append(piece(f"top_{i+1}", TOP, i, -20, 110, [(x, y, 2.2) for x, y in screws] + [(54 + 58 * k, 78, 4.5) for k in range(31)],
+    P.append(piece(f"top_{i+1}", TOP, i, -20, 110, [(x, y, 2.2) for x, y in screws] + [(54 + 58 * k, 78, 4.5) for k in range(31)] + [(x + d, y, 1.7) for x in FEET for d, y in ((1, 85), (0, 103.8))],
         [(25 + 58 * k, 79.5, 16, 10) for k in range(32)]))
 for i in range(5):
     P.append(piece(f"bottom_{i+1}", BOT, i, -20, 110, [(x, y, 2.2) for x, y in screws] + [(XE + sx, y, 1.7) for sx in (-74, 74) for y in (-7, 71)] + [(x, y, 1.7) for x, y in holes] + [(XG, YG + s, 1.7) for s in (-27, 27)] + [(XI + s, YI, 1.7) for s in (-27, 27)], [(XG, YG, 16, 41), (XI, YI, 41, 14.5)]))
@@ -33,6 +35,10 @@ for i in range(4):
     P.append(piece(f"front_{i+1}", TOP, i, T + .2, T + 44.8, [], []))
     P.append(piece(f"back_{i+1}", TOP, i, T + .2, T + 44.8, bs, vents))
 
+# Black back wall, two plain rectangles. The seam is hidden behind the LED channel of column 16. 5 mm holes give the M3 clip screws room to line up.
+WCLIP = [(54 + 58 * k, 57 + 9 + 3.8 + 16.6 * g) for k in (1, 5, 9, 13, 16, 20, 25, 29) for g in (1, 16)]   # used for the holes, z must match gz(), checked below
+WALLS = [dict(name=f"backwall_{i+1}", a=a, b=b, v0=57, v1=380, c=[(x, z, 2.5) for x, z in WCLIP if a < x < b], r=[], n=[x for x in FEET if a < x < b]) for i, (a, b) in enumerate([(-9, 894.75), (895.25, 1857)])]
+
 def dxf(name, items):
     o = ["0","SECTION","2","HEADER","9","$ACADVER","1","AC1009","9","$INSUNITS","70","4","0","ENDSEC","0","SECTION","2","ENTITIES"]
     f = lambda v: f"{v:.4f}"
@@ -42,7 +48,8 @@ def dxf(name, items):
             o.extend(["0","LINE","8","CUT","10",f(a[0]),"20",f(a[1]),"11",f(b[0]),"21",f(b[1])])
     for p, ox, oy in items:
         A, B = p["a"] - ox, p["v0"] - oy
-        rect(ox, oy, p["b"] - A, p["v1"] - B)
+        q = [(ox, oy)] + [(x + d - A, h + oy) for x in p.get("n", []) for d, h in ((-NW/2, 0), (-NW/2, NH), (NW/2, NH), (NW/2, 0))] + [(p["b"] - A, oy), (p["b"] - A, p["v1"] - B), (ox, p["v1"] - B)]
+        for a, b in zip(q, q[1:] + q[:1]): o.extend(["0","LINE","8","CUT","10",f(a[0]),"20",f(a[1]),"11",f(b[0]),"21",f(b[1])])
         for x, y, w, h in p["r"]: rect(x - w/2 - A, y - h/2 - B, x + w/2 - A, y + h/2 - B)
         for x, y, r in p["c"]: o.extend(["0","CIRCLE","8","CUT","10",f(x - A),"20",f(y - B),"40",f(r)])
     (D / "cut" / (name + ".dxf")).write_text("\n".join(o + ["0","ENDSEC","0","EOF"]) + "\n")
@@ -92,8 +99,18 @@ def run(code, *a):
     r = subprocess.run(["sculta", "eval", "--strict", *map(str, a)], input=C + code, text=True, capture_output=True)
     if r.returncode or "WT=ok" not in r.stdout or re.search(r"NM=[1-9]|WT=(?!ok)", r.stdout): sys.exit(r.stdout[-3000:] + r.stderr[-3000:])
     return r.stdout
-printed = {"upright_left_lower": "f_lower(0, 1)", "upright_left_upper": "f_upper(0, 1)", "upright_right_lower": "f_lower(W, -1)", "upright_right_upper": "f_upper(W, -1)",
-           "rib": "f_rib(0)", "tray": "f_tray(0)", "grommet": "f_grommet(0)", "grommet_io": "f_grommet_io(0)", "trunk_channel": "f_channel(0)", "standoff": "f_standoff(0, 0, 0)", "spacer": "pipe(7, 4.4, row_pitch - row_t)", "lock_ring": "pipe(7, 4.4, ring_t)"}
+# Printed covers over the back panels, one per bay, held by the same 32 screws. The flutes keep clear of the screw heads, the slots sit over the vents.
+def cover(b):
+    xa, xb = (RIBS[b-2] + .2 if b > 1 else -9), (RIBS[b-1] - .2 if b < 8 else 1857); xm = FEET[b-1]
+    sx = [RIBS[b-2] + 6 if b > 1 else 6, RIBS[b-1] - 6 if b < 8 else 1842]
+    fl = [xm + 6 + 12 * k for k in range(-13, 13)]; fl = [x for x in fl if xa + 1 <= x <= xb - 1 and all(abs(x - s) > 3.9 for s in sx)]
+    s = f"box({xb - xa}, 3, 44.6, at=({(xa + xb) / 2}, 111.5, {ZC})) | add(box(2, 1.8, 44.6), at=[" + ", ".join(f"({x}, 113.7, {ZC})" for x in fl) + "])"
+    if 1 < b < 8: s += " | cut(box(5, 30, 26), at=[" + ", ".join(f"({xm + 12 * q}, 112, {ZC})" for q in range(-2, 3)) + "])"
+    return s + " | cut(cyl(1.7, 30, axis=y), at=[" + ", ".join(f"({x}, 112, {z})" for x in sx for z in (T + 5, T + 40)) + "])"
+printed = {"cover_left": cover(1) + " | rot(90, 0, 0) | align_z0(0)", "cover_mid": cover(4) + " | rot(90, 0, 0) | align_z0(0)", "cover_right": cover(8) + " | rot(90, 0, 0) | align_z0(0)",
+           "wall_stop": "f_wstop(0) | align_z0(0)", "wall_latch": "f_latch(0) | align_z0(0)",
+           "upright_left_lower": "f_lower(0, 1)", "upright_left_upper": "f_upper(0, 1)", "upright_right_lower": "f_lower(W, -1)", "upright_right_upper": "f_upper(W, -1)",
+           "rib": "f_rib(0)", "tray": "f_tray(0)", "grommet": "f_grommet(0)", "grommet_io": "f_grommet_io(0)", "trunk_channel": "f_channel(0)", "standoff": "f_standoff(0, 0, 0)", "wall_clip": "f_wclip(0, 0) | align_z0(0)", "spacer": "pipe(7, 4.4, row_pitch - row_t)", "lock_ring": "pipe(7, 4.4, ring_t)"}
 # LED channels, exported lying on their backs, ready to print
 CH = {"": (22, 22), "_left": (27, 22), "_right": (22, 27)}
 for e, (l, r) in CH.items():
@@ -104,7 +121,7 @@ print("PRINTED (max 256 each way)")
 for n, e in printed.items():
     s = size(run(f"\n{n} = {e}\n", "--out", D / "print" / f"{n}.stl")); print(f"  {n:22}{s}")
     assert max(map(float, s.split(","))) <= 256
-for p in P: dxf(p["name"], [(p, 0, 0)])
+for p in P + WALLS: dxf(p["name"], [(p, 0, 0)])
 # Nest on 2 x 2 ft (609.6 mm) sheets: 8 mm margin, 4 mm between pieces
 N = {p["name"]: p for p in P}
 for j, names_ in enumerate(["top_1 top_2 top_3 top_4 front_1", "bottom_1 bottom_2 bottom_3 bottom_4 front_2", "bottom_5 front_3 front_4 back_1 back_2 back_3 back_4"]):
@@ -128,6 +145,17 @@ for k in range(32):
 PCB = ' | mat("pcb", color=(0.1, 0.4, 0.2), roughness=0.5)'; PLUG = ' | mat("plug", color=(0.75, 0.75, 0.78), roughness=0.5)'
 frame += "".join(f"bay_{i+1} = f_bay({x}){PCB}\nplug_{i+1} = f_plug({x}){PLUG}\n" for i, x in enumerate(BAYX))
 frame += f"main_board = f_main({XE}){PCB}\nmain_plugs = f_mplugs({XE}){PLUG}\n"
+for p in WALLS:
+    frame += f"{p['name']} = box({p['b'] - p['a']}, bw_t, bw_top - zt, at=({(p['a'] + p['b']) / 2}, bw_y + bw_t / 2, 0), z0=zt) | cut(cyl(2.5, 30, axis=y), at=[" + ", ".join(f"({x}, bw_y + 3, {z:.2f})" for x, z, _ in p["c"]) + f"]) | cut(box({NW}, 30, {2 * NH}), at=[" + ", ".join(f"({x}, bw_y + 3, zt)" for x in p["n"]) + ']) | mat("matte_black", color=(0.02, 0.02, 0.02), roughness=0.95)\n'
+frame += "".join(f"wall_clip_{i+1} = f_wclip({x}, gz({(1, 16)[i % 2]})){PRINT}\n" for i, (x, z) in enumerate(WCLIP))
+frame += "".join(f"wall_stop_{i+1} = f_wstop({x}){PRINT}\nwall_latch_{i+1} = f_latch({x}){PRINT}\n" for i, x in enumerate(FEET))
+frame += "".join(f"cover_{b} = {cover(b)}{PRINT}\n" for b in range(1, 9))
+# Column plugs, TE Micro MATE-N-LOK 1445022-3 receptacle (pigtail side, below) and 1445049-3 plug (strip side, above), joined, standing on the top plate side
+# behind each LED channel (Caleb, 2026-12-23). 10.0 wide, 8.7 over the latch, 24.6 joined, from TE catalog 82181. Drawn as a plain block, measure real ones.
+# To go back to the older TE Mini-Universal pair 172166-1 / 172234-1 (built with 0 overlaps on 2026-12-23): box(19.6, 7.1, 38.1) at y = 86.4 here,
+# and in the column wires below JT = 109.1, pin pitch 4.2 instead of 3, y = 86.4 instead of 86.55, strip wire loop at z = 114 instead of 102.
+for k in range(32):
+    frame += f'joint_{k+1} = box(10, 8.7, 24.6, at=({25 + 58 * k}, 86.55, 0), z0=zt + 14) | mat("joint", color=(0.9, 0.9, 0.86), roughness=0.6)\n'
 # WIRING. Every wire is a list of corner points, rounded by path(). Radii are wire center lines.
 WIRE, LEN, TIGHT, JOINED = [], {}, {}, set()
 def path(pts, R):
@@ -215,6 +243,29 @@ for b, (ly, lz) in LANE.items():
 wire("io_usb", 2, [(962,91,-10),(962,91,19),(974,97,28),(1021.5,97,28),(1021.5,90.8,28)], 5, GREY, "io_wire")
 wire("io_audio_l", 2.25, [(981,91,-10),(981,91,20),(990,93,20),(1047,93,20),(1047,93,35),(1047,69.4,35),(1047,69.4,29.7)], 5, GREY, "io_wire")
 wire("io_audio_r", 2.25, [(987,91,-10),(987,91,14.5),(996,88,20),(1051.7,88,20),(1051.7,88,35),(1051.7,69.4,35),(1051.7,69.4,29.7)], 5, GREY, "io_wire")
+# Column wires, estimated routes. 22 AWG, 1.5 mm over the insulation (the plug contacts take 0.89 to 1.52), plug pins 1 = 5V, 2 = DATA, 3 = GND, same as the bay board terminal.
+# From the bay board terminals a bundle of three climbs in front of the board, crosses to the back just under the top plate, above the trunks,
+# and comes down on the left of its slot (a rib is on the right of every 4th one). Board 5 sits in bay 6, so its four bundles go through the opening of rib 5.
+# In the slot: strip wires in front of the tail, then strip loop and pigtail side by side behind it. The pigtail enters the plug pair from below, the strip wires from above.
+def tubes(name, parts, color):        # parts = [(radius, points, bend radius)], joined into one part. Returns the lengths.
+    global frame
+    q = [(r, *path([tuple(map(float, p)) for p in pts], R)) for r, pts, R in parts]
+    s = [f"tube([{', '.join(f'({x:.2f}, {y:.2f}, {z:.2f})' for x, y, z in w)}], r={r})" for r, w, *_ in q]
+    frame += f"{name} = {s[0]}" + "".join(f" | add({t})" for t in s[1:]) + f' | mat("column_wire", color={color}, roughness=0.6)\n'
+    TIGHT[name] = min(t for *_, t in q)
+    return [l for _, _, l, _ in q]
+ZW, JB, JT = 48.9, 71, 95.6          # bundle height under the top plate, bottom and top end of the plug pair
+TRI = [(-.75, -.43), (0, .87), (.75, -.43)]   # three wires in one bundle
+for k in range(32):
+    b, c, x0 = k // 4 + 1, k % 4, 25 + 58 * k; lane = x0 - 9.2
+    tx = [BAYX[b-1] + 12.6 + 16.3 * c + 5.08 * i for i in range(3)]; mx = tx[1]   # J_COL1 to J_COL4, wires enter from the front
+    run_ = [(mx, -7, 26), (mx, -7, ZW)]
+    if b == 5: y = 31 + 5 * c; run_ += [(1172 + c, y, ZW), (1165, y, 36), (1119.5, y, 36), (1112, y, ZW), (lane, y, ZW)] if c < 3 else [(1172 + c, y, ZW), (1165, y, 36), (lane, y, 36)]
+    run_ += [(lane, 60, ZW), (lane, 69, 43), (lane, 75, 43)]
+    ends = [(.75, [(tx[i], 3.3, 17), (tx[i], -7 + v, 17), (mx + u, -7 + v, 24), (mx + u, -7 + v, 27)], 4) for i, (u, v) in enumerate(TRI)]
+    ends += [(.75, [(lane + u, 74, 43 + v), (lane + u, 77, 43 + v), (x0 - 6.6 + 1.7 * i, 82.6, 43 + v), (x0 - 6.6 + 1.7 * i, 82.6, 58), (x0 + 3 * (i - 1), 86.55, 66), (x0 + 3 * (i - 1), 86.55, JB)], 3) for i, (u, v) in enumerate(TRI)]
+    l = tubes(f"col_wire_{k+1}", [(1.7, run_, 8)] + ends, (0.55, 0.4, 0.7)); LEN[f"col_wire_{k+1}"] = l[0] + max(l[1:4]) + max(l[4:])
+    l = tubes(f"strip_wire_{k+1}", [(.75, [(x0 + 2.5 * (i - 1), 75.6, 56.5), (x0 + 2.5 * (i - 1), 75.6, 35.8), (x0 + .5 + 1.7 * i, 80.6, 35.8), (x0 + .5 + 1.7 * i, 80.6, 102), (x0 + 3 * (i - 1), 86.55, 102), (x0 + 3 * (i - 1), 86.55, JT)], 2.5) for i in range(3)], (0.8, 0.45, 0.6)); LEN[f"strip_wire_{k+1}"] = max(l)
 # Acrylic slots end at y = 70 as in reference/acrylic_row.dxf, drawn square here (the real ends are round) to stay under the sculta face limit
 ref = """
 acrylic = box(W, 75, row_t, at=(W / 2, 37.5, 0), z0=zt) | add(cyl(8, row_t, z0=zt), at=[(54 + 58 * i, 78, 0) for i in range(31)]) | cut(box(8, 84, 30), at=[(54 + 58 * i, 28, zt + 4) for i in range(31)]) | cut(_std, at=[(54 + 58 * i, 78, zt + 4) for i in range(31)]) | array(rows, step=(0, 0, row_pitch)) | mat("acrylic", color=(0.55, 0.85, 1.0, 0.45), roughness=0.1)
@@ -223,6 +274,9 @@ spacers = pipe(7, 4.4, row_pitch - row_t) | move(54, 78, gz(1)) | array(31, step
 lock_nuts = pipe(8, 4.2, washer_t) | move(54, 78, zt + row_t + washer_t / 2) | add(pipe(7.5, 4.2, thin_nut_t) | move(54, 78, zt + row_t + washer_t + thin_nut_t / 2)) | array(31, step=(58, 0, 0)) | mat("steel", color=(0.7, 0.72, 0.75), metallic=0.9, roughness=0.3)
 lock_rings = pipe(7, 4.4, ring_t) | move(54, 78, zt + row_pitch - ring_t / 2) | array(31, step=(58, 0, 0)) | mat("spacer", color=(0.2, 0.2, 0.22), roughness=0.7)
 low_nuts = pipe(8, 4.2, washer_t) | move(54, 78, zu - washer_t / 2) | add(pipe(7.5, 4.2, 6.5) | move(54, 78, zu - washer_t - 3.25)) | array(31, step=(58, 0, 0)) | mat("steel", color=(0.7, 0.72, 0.75), metallic=0.9, roughness=0.3)
+top_washers = pipe(8, 4.2, washer_t) | move(54, 78, ztop + washer_t / 2) | array(31, step=(58, 0, 0)) | mat("steel", color=(0.7, 0.72, 0.75), metallic=0.9, roughness=0.3)
+# M8 dome nut, 13 across flats, 15 tall, 11.4 of thread, drawn round
+dome_nuts = cyl(7.5, 8, z0=ztop + washer_t) | add(sphere(6.25) | move(0, 0, ztop + washer_t + 8.75)) | cut(cyl(4.2, 12.4, z0=ztop + washer_t - 1)) | move(54, 78, 0) | array(31, step=(58, 0, 0)) | mat("steel", color=(0.7, 0.72, 0.75), metallic=0.9, roughness=0.3)
 """
 names = [p["name"] for p in P] + [n for n in printed if n.startswith("upright")] + [f"rib_{i+1}" for i in range(7)] + ["tray", "grommet", "grommet_io"]
 mv = [n for n in names if n[:3] in ("upr", "rib", "tra", "gro")]
@@ -230,16 +284,19 @@ q = "".join(f"clearance({n}, studs)\nclearance({n}, acrylic)\n" for n in mv)
 out = run(frame + ref + q, "--scene", "--out", D / "render" / "frame.glb", "--view", "iso", "--size", 1600, "--render", D / "render" / "frame_iso.png")
 (D / "frame.sculta").write_text(C + frame + ref)
 print("CUT (area check, DXF vs 3D)")
-for p in P:
+for p in P + WALLS:
     m = re.search(rf"- {p['name']}: .*?vol=([\d.]+)", out); t = T
     f32 = 16 * math.sin(math.pi / 16)
-    a = (p["b"]-p["a"])*(p["v1"]-p["v0"]) - sum(w*h for _,_,w,h in p["r"]) - sum(f32*r*r for *_,r in p["c"])
+    a = (p["b"]-p["a"])*(p["v1"]-p["v0"]) - sum(w*h for _,_,w,h in p["r"]) - sum(f32*r*r for *_,r in p["c"]) - NW * NH * len(p.get("n", []))
     v = float(m[1]) / t; print(f"  {p['name']:10}{p['b']-p['a']:7.1f} x {p['v1']-p['v0']:5.1f}  diff {v-a:+.2f} mm2"); assert abs(v - a) < 1, p["name"]
+for i, (x, z) in enumerate(WCLIP):   # holes must meet the clips, also after row_t changes
+    m = re.search(rf"- wall_clip_{i+1}: .*?bbox=\[([^\]]+)\]\.\.\[([^\]]+)\]", out); lo, hi = (float(m[k].split(",")[2]) for k in (1, 2))
+    assert abs((lo + hi) / 2 - z) < 1, "wall holes no longer meet the clips, update WCLIP"
 print("CLEARANCE"); print("\n".join("  " + l[:110] for l in out.splitlines() if "clearance" in l and ("CLEAR" not in l or re.search(r"min_dist=0\.", l))) or "  all clear")
 print(out.splitlines()[0]); print(re.search(r"- upright_right_upper.*", out)[0][:200])
 # Fit check: electronics, cables and new printed parts against every part near them. Faces may touch, volumes may not overlap.
 B = {m[1]: [[float(v) for v in m[i].split(",")] for i in (2, 3)] for m in re.finditer(r"- (\w+): .*?bbox=\[([^\]]+)\]\.\.\[([^\]]+)\]", out)}
-new = [n for n in B if re.match("low_nuts|bay_|plug_|main_|io_|trunk_|data_|pigtail_|wago_|splice_|standoff_|tray|grommet|led_|strip_", n)]
+new = [n for n in B if re.match("low_nuts|top_washers|dome_nuts|col_wire_|strip_wire_|bay_|plug_|main_|io_|trunk_|data_|pigtail_|wago_|splice_|standoff_|tray|grommet|led_|strip_|backwall_|wall_|cover_|joint_", n)]
 near = [(m, n) for i, m in enumerate(B) for n in list(B)[i+1:] if (m in new or n in new) and all(B[m][0][k] - 1.5 < B[n][1][k] and B[n][0][k] - 1.5 < B[m][1][k] for k in range(3))]
 near = [q for q in near if frozenset(q) not in JOINED]
 hits = []
@@ -254,7 +311,7 @@ for l in seen:
 # Outer boxes overlap for parts that pass through an opening, so measure the shared volume.
 def overlaps(h):
     m, n = h.split(", ")
-    if not re.search("grommet|trunk_|data_|pigtail_|io_|splice_", h): return True
+    if not re.search("grommet|trunk_|data_|pigtail_|io_|splice_|backwall_|_wire_|dome_nuts", h): return True
     q = subprocess.run(["sculta", "eval"], input=C + frame + f"both = {m} | intersect({n})\n", text=True, capture_output=True); q = q.stdout + q.stderr
     v = re.search(r"- both: .*?vol=([\d.]+)", q)
     return float(v[1]) > 0.5 if v else "empty result" not in q
@@ -265,7 +322,8 @@ for b in range(1, 9): print(f"  bay {b}: {LEN[f'data_{b}'] + 58:6.0f} mm, tighte
 print("PIGTAILS, max 150"); print("  " + ", ".join(f"{n[8:]}: {LEN[n]:.0f}" for n in WIRE if n.startswith("pigtail")))
 print("TRUNK PIECES, tightest bend"); print("  " + ", ".join(f"{n[6:]}: {LEN[n]:.0f} mm, R{TIGHT[n]:.0f}" for n in WIRE if n.startswith("trunk")))
 assert all(LEN[f"data_{b}"] + 58 < 1500 for b in range(1, 9)) and all(LEN[n] < 150 for n in WIRE if n.startswith("pigtail"))
-nofront = "".join(f'del("{n}")\n' for n in ["acrylic", "studs", "spacers", "lock_nuts", "lock_rings", "low_nuts"] + [f"top_{i}" for i in (1,2,3,4)] + [f"front_{i}" for i in (1,2,3,4)])
+print("COLUMN WIRES, estimated routes, no slack"); print("  board to plug: " + ", ".join(f"{k+1}: {LEN[f'col_wire_{k+1}']:.0f}" for k in range(32))); print(f"  strip to plug: {LEN['strip_wire_1']:.0f}")
+nofront = "".join(f'del("{n}")\n' for n in ["backwall_1", "backwall_2"] + [f"wall_clip_{i+1}" for i in range(16)] + [f"wall_{k}_{i+1}" for k in ("stop", "latch") for i in range(8)] + ["acrylic", "studs", "spacers", "lock_nuts", "lock_rings", "low_nuts", "top_washers", "dome_nuts"] + [f"top_{i}" for i in (1,2,3,4)] + [f"front_{i}" for i in (1,2,3,4)])
 jobs = [pool.submit(run, *a) for a in [
     (frame + ref + nofront, "--scene", "--view", "iso", "--size", 1600, "--render", D / "render" / "base_open.png"),
     (frame + ref + nofront, "--scene", "--view", "top", "--size", 2400, "--render", D / "render" / "wiring_top.png"),

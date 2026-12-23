@@ -4,10 +4,28 @@ D = pathlib.Path(__file__).resolve().parent
 src = (D / "frame.sculta").read_text()
 val = lambda k: float(re.search(rf"^{k} = ([\d.]+)", src, re.M)[1])
 pitch, row_t = val("row_pitch"), val("row_t")
-base = "\n".join(l for l in src.splitlines() if not re.match(r"(acrylic|studs|spacers|lock_nuts|lock_rings|low_nuts) =", l))
+base = "\n".join(l for l in src.splitlines() if not re.match(r"(acrylic|studs|spacers|lock_nuts|lock_rings|low_nuts|top_washers|dome_nuts) =", l))
 ac = re.search(r"^acrylic = .*", src, re.M)[0]; ac = ac[:ac.index(" | array(rows")]
-base += f"\n{ac}\nstud = cyl(4, 360, z0=stud_z) | move(54, 78, 0)\nspacer = pipe(7, 4.4, row_pitch - row_t) | move(54, 78, gz(1))\nring = pipe(7, 4.4, ring_t) | move(54, 78, zt + row_pitch - ring_t / 2)\nlock_nut = pipe(8, 4.2, washer_t) | move(54, 78, zt + row_t + washer_t / 2) | add(pipe(7.5, 4.2, thin_nut_t) | move(54, 78, zt + row_t + washer_t + thin_nut_t / 2))\nlow_nut = pipe(8, 4.2, washer_t) | move(54, 78, zu - washer_t / 2) | add(pipe(7.5, 4.2, 6.5) | move(54, 78, zu - washer_t - 3.25))\n"
+base += f"\n{ac}\nstud = cyl(4, 360, z0=stud_z) | move(54, 78, 0)\nspacer = pipe(7, 4.4, row_pitch - row_t) | move(54, 78, gz(1))\nring = pipe(7, 4.4, ring_t) | move(54, 78, zt + row_pitch - ring_t / 2)\nlock_nut = pipe(8, 4.2, washer_t) | move(54, 78, zt + row_t + washer_t / 2) | add(pipe(7.5, 4.2, thin_nut_t) | move(54, 78, zt + row_t + washer_t + thin_nut_t / 2))\nlow_nut = pipe(8, 4.2, washer_t) | move(54, 78, zu - washer_t / 2) | add(pipe(7.5, 4.2, 6.5) | move(54, 78, zu - washer_t - 3.25))\ntop_washer = pipe(8, 4.2, washer_t) | move(54, 78, ztop + washer_t / 2)\n"
+base += re.search(r"^dome_nuts = .*?(?= \| array)", src, re.M)[0].replace("dome_nuts", "dome_nut") + "\n"
 base += (D / "riser_proposed.sculta").read_text() + "\n" + (D / "skin_proposed.sculta").read_text()  # riser, supply box, shelf and wall, proposed covers and skin
+def tris(f):
+    """Split a flat face into triangles by clipping ears. A simple fan fills in the notches of concave faces."""
+    if len(f) == 3: return [tuple(f)]
+    n = [sum((p[i] - q[i]) * (p[j] + q[j]) for p, q in zip(f, f[1:] + f[:1])) for i, j in ((1, 2), (2, 0), (0, 1))]
+    k = max(range(3), key=lambda i: abs(n[i])); i, j = [(1, 2), (2, 0), (0, 1)][k]; s = 1 if n[k] > 0 else -1
+    turn = lambda a, b, c: s * ((b[i] - a[i]) * (c[j] - a[j]) - (b[j] - a[j]) * (c[i] - a[i]))
+    f, out = list(f), []
+    while len(f) > 3:
+        for m in range(len(f)):
+            a, b, c = f[m - 1], f[m], f[(m + 1) % len(f)]
+            if turn(a, b, c) > 1e-9 and not any(min(turn(a, b, p), turn(b, c, p), turn(c, a, p)) >= -1e-9 for p in f if p not in (a, b, c)): break
+        else:
+            m = next((m for m in range(len(f)) if abs(turn(f[m - 1], f[m], f[(m + 1) % len(f)])) <= 1e-6), None)   # point on a straight edge
+            if m is None: raise SystemExit(f"cannot triangulate a face with {len(f)} corners")
+            a, b, c = f[m - 1], f[m], f[(m + 1) % len(f)]
+        out.append((a, b, c)); f.pop(m)
+    return out + [tuple(f)]
 with tempfile.TemporaryDirectory() as t:
     o = pathlib.Path(t) / "s.obj"
     r = subprocess.run(["sculta", "eval", "--strict", "--scene", "--out", str(o)], input=base, text=True, capture_output=True)
@@ -20,7 +38,7 @@ with tempfile.TemporaryDirectory() as t:
         elif a[0] in "og": cur = a[1]
         elif a[0] == "f":
             f = [V[int(x.split("/")[0]) - 1] for x in a[1:]]
-            M[cur] += [(f[0], f[i], f[i + 1]) for i in range(1, len(f) - 1)]
+            M[cur] += tris(f)
 def enc(pts): return base64.b64encode(struct.pack(f"<{len(pts)*3}f", *[c for p in pts for c in p])).decode()
 def mesh(T):
     E = collections.defaultdict(list)
@@ -57,26 +75,33 @@ G = [dict(name="Uprights", **PR, d=[0, 0, 0], sx=.12, pieces=[pc("upright_" + a,
      dict(name="LED strips", tag="yours", how="WS2812B, 20 LEDs each", c=[.9, .9, .85, 1], d=[0, 60, 0], sx=.12, pieces=[pc("strip_1", "LED strip", qty=32, at=[[58*i, 0, 0] for i in range(32)])]),
      dict(name="Row spacers", tag="printed", how="3D printed", c=[.93, .6, .2, 1], ref=1, d=[0, 170, 330], pieces=[pc("spacer", "Row spacer", qty=558, file="print/spacer.stl", at=[[58*i, 0, round(pitch*j, 3)] for i in range(31) for j in range(18)]), pc("ring", "Lock ring, first gap only", qty=31, file="print/lock_ring.stl", at=[[58*i, 0, 0] for i in range(31)])]),
      cut("top", "Top plate", 4, [0, 0, 110]), cut("bottom", "Bottom plate", 5, [0, 0, -140]), cut("front", "Front strip", 4, [0, -200, 0]), cut("back", "Back panel", 4, [0, 200, 0]),
+     dict(name="Column plugs", tag="electronics", how="TE Micro MATE-N-LOK, 3-pin, behind each LED channel", c=[.9, .9, .86, 1], d=[0, 180, 0], sx=.12, pieces=[pc("joint_1", "Column plug pair, joined", qty=32, at=[[58*i, 0, 0] for i in range(32)])]),
+     dict(name="Column wires, board to plug", tag="electronics", how="Three 22 AWG wires, estimated route", c=[.55, .4, .7, 1], d=[0, 0, 60], sx=.12, pieces=[pc(f"col_wire_{k+1}", f"Column {k+1} wires, bay board {k//4+1} to plug", str(k+1)) for k in range(32)]),
+     dict(name="Column wires, plug to strip", tag="electronics", how="Three 22 AWG wires, estimated route", c=[.8, .45, .6, 1], d=[0, 150, 0], sx=.12, pieces=[pc("strip_wire_1", "Strip wires, plug to LED strip", qty=32, at=[[58*i, 0, 0] for i in range(32)])]),
+    dict(name="Black back wall", tag="cut", how="6 mm MDF, painted matte black", c=[.02, .02, .02, 1], dark=1, ref=1, d=[0, 300, 0], pieces=[pc(f"backwall_{i}", f"Back wall {i}, lifts off to the back", str(i), file=f"cut/backwall_{i}.dxf") for i in (1, 2)]),
+     dict(name="Back wall clips", **PR, ref=1, d=[0, 230, 0], pieces=[pc(f"wall_clip_{i+1}", "Back wall clip (all 16 identical)", str(i+1), file="print/wall_clip.stl") for i in range(16)]),
+     *[dict(name=n, **PR, ref=1, d=d, pieces=[pc(f"{k}_{i+1}", f"{l} (all 8 identical)", str(i+1), file=f"print/{k}.stl") for i in range(8)]) for k, n, l, d in (("wall_stop", "Back wall stops", "Stop in front of the wall", [0, 200, 0]), ("wall_latch", "Back wall latches", "Turn latch behind the wall, drawn locked", [0, 380, 0]))],
+     dict(name="Back panel covers", **PR, d=[0, 260, 0], sx=.12, pieces=[pc(f"cover_{b}", f"Back cover, bay {b}", str(b), file=f"print/cover_{'left' if b == 1 else 'right' if b == 8 else 'mid'}.stl") for b in range(1, 9)]),
      dict(name="Acrylic rows", tag="yours", how="Clear acrylic", c=[.45, .75, .95, .28], ref=1, d=[0, 0, 330], pieces=[pc("acrylic", "Acrylic row", qty=20, at=[[0, 0, round(pitch*j, 3)] for j in range(20)])]),
-     dict(name="M8 studs", tag="bought", how="Steel M8 rod, 360 mm long", c=[.62, .65, .7, 1], ref=1, d=[0, 0, 720], pieces=[pc("stud", "M8 stud", qty=31, at=[[58*i, 0, 0] for i in range(31)]), pc("lock_nut", "Thin nut and washer on row 1", qty=31, at=[[58*i, 0, 0] for i in range(31)]), pc("low_nut", "Nut and washer under the top plate", qty=31, at=[[58*i, 0, 0] for i in range(31)])])]
+     dict(name="M8 studs", tag="bought", how="Steel M8 rod, 360 mm long", c=[.62, .65, .7, 1], ref=1, d=[0, 0, 720], pieces=[pc("stud", "M8 stud", qty=31, at=[[58*i, 0, 0] for i in range(31)]), pc("lock_nut", "Thin nut and washer on row 1", qty=31, at=[[58*i, 0, 0] for i in range(31)]), pc("low_nut", "Nut and washer under the top plate", qty=31, at=[[58*i, 0, 0] for i in range(31)]), pc("dome_nut", "Dome nut on top", qty=31, at=[[58*i, 0, 0] for i in range(31)]), pc("top_washer", "Washer under the dome nut", qty=31, at=[[58*i, 0, 0] for i in range(31)])])]
 WD, DK = [.12, .12, .14, 1], [.55, .57, .6, 1]
 def prop(name, c, d, pieces, tag="proposed", how="PROPOSED, not approved yet", **k): return dict(name=name, tag=tag, how=how, c=c, d=d, pieces=[pc(n, l, s) for n, l, s in pieces], **k)
 OK = dict(tag="approved", how="Layout approved, do not cut before the dry fit")
 FW = [("a1", "trunk A 5 V", "A+"), ("a2", "trunk A GND", "A-"), ("b1", "trunk B 5 V", "B+"), ("b2", "trunk B GND", "B-"), ("f1", "main board 5 V", "feed+"), ("f2", "main board GND", "feed-")]
 G[:0] = [prop("Black box, front panels", [.03, .03, .035, 1], [0, -520, 0], [("skin_left", "Left front panel, pulls out", "left"), ("skin_right", "Right front panel, pulls out", "right")], dark=1, cover=1, tag="approved", how="Approved 2026-12-22. Test one printed pin before cutting the backing"),
      prop("Backing boards", [.76, .62, .44, 1], [0, -400, 0], [(f"backing_{i}", f"Backing board {i}, taped to the panel", str(i)) for i in range(1, 5)], cover=1, tag="approved", how="Approved 2026-12-22. Test one printed pin before cutting the backing"),
-     prop("Press-fit pins", [.95, .5, .1, 1], [0, -400, 0], [("panel_pins", "Printed press-fit pins, 10", "pins")], cover=1, tag="approved", how="Approved 2026-12-22. Test one printed pin before cutting the backing"),
+     prop("Press-fit pins", [.95, .5, .1, 1], [0, -400, 0], [("panel_pins", "Printed press-fit pins, 12", "pins")], cover=1, tag="approved", how="Approved 2026-12-22. Test one printed pin before cutting the backing"),
+     prop("Foam tape", [.9, .85, .3, 1], [0, -460, 0], [("tape_front", "Front panels to backing, 1 mm foam", "front"), ("tape_side_block", "Sides to the end riser blocks, 1 mm foam", "sides, block"), ("tape_side_upright", "Sides to the uprights, removable 1 mm", "sides, upright"), ("tape_strips", "MDF front strips to ribs and uprights, 1 mm foam", "strips")], cover=1, tag="bought", how="Foam tape, 1 mm thick"),
      prop("Black box, sides", [.03, .03, .035, 1], [0, 0, 0], [("skin_side_left", "Left side, one piece", "left"), ("skin_side_right", "Right side, one piece", "right")], dark=1, cover=1, tag="approved", how="Approved 2026-12-22. Test one printed pin before cutting the backing"),
      prop("Riser blocks", [.72, .55, .36, 1], [0, 0, -260], [(f"riser_block_{i}", f"Riser block {i}, 2x6 cut to 100 mm", str(i)) for i in range(1, 6)], tag="approved", how="Approved 2026-12-22. Paint the wood black"),
      prop("Riser pads", [.25, .25, .27, 1], [0, 0, -260], [(f"riser_pad_{i}", f"Rubber pads for block {i}", str(i)) for i in range(1, 6)], dark=1, tag="approved", how="Approved 2026-12-22. Paint the wood black"),
      prop("Supply box", [.68, .71, .75, .45], [0, -260, -260], [("supply_box", "Hammond 1444-1273, vents not drawn", "box"), ("box_lid", "Lid, plate 1434-127", "lid"), ("box_feet", "6 mm rubber feet", "feet")], **OK),
      prop("Supply and mains", [.85, .6, .15, 1], [0, -260, -260], [("supply", "MEAN WELL LRS-200-5, plain block", "supply"), ("inlet", "Mains inlet with switch, plain block", "inlet"), ("inlet_leads", "Space for the inlet connectors", "inlet leads"), ("box_divider", "Insulating divider", "divider"), ("box_grommet", "Grommet for the 5 V wires", "grommet"), ("mains_l", "Mains, line", "L"), ("mains_n", "Mains, neutral", "N"), ("mains_e", "Mains, earth", "earth"), ("fuse_a", "Trunk A fuse, holder size estimated", "fuse A"), ("fuse_b", "Trunk B fuse, holder size estimated", "fuse B"), ("fuse_f", "Main board fuse, holder size estimated", "fuse feed"), ("mains_plug", "Right-angle plug, assumed size", "plug"), ("mains_cord", "Mains cord, assumed route", "cord")], **OK),
      prop("5 V wires in the box", [.8, .15, .15, 1], [0, -260, -260], [(f"in_{w}", f"Inside the supply box, {l}", s) for w, l, s in FW], **OK),
-     prop("5 V tails and plugs", [.8, .15, .15, 1], [0, 0, -180], [(f"tail_{w}", f"Tail, {l}", s) for w, l, s in FW] + [("sb_tail_a", "SB50 A, frame half", "A"), ("sb_tail_b", "SB50 B, frame half (blue)", "B"), ("feed_tail", "Main board feed plug, frame half", "feed")]),
-     prop("5 V supply cables", [.8, .15, .15, 1], [0, 0, -260], [(f"dc_{w}", f"Supply cable, {l}", s) for w, l, s in FW] + [("sb_plug_a", "SB50 A, supply half", "A"), ("sb_plug_b", "SB50 B, supply half (blue)", "B"), ("feed_plug", "Main board feed plug, supply half, assumed size", "feed")]),
+     prop("5 V tails and plugs", [.8, .15, .15, 1], [0, 0, -180], [(f"tail_{w}", f"Tail, {l}", s) for w, l, s in FW] + [("te_tail_a", "Trunk A plug (TE 2-pin), frame half", "A"), ("te_tail_b", "Trunk B plug (TE 2-pin), frame half", "B"), ("feed_tail", "Main board feed plug, frame half", "feed")]),
+     prop("5 V supply cables", [.8, .15, .15, 1], [0, 0, -260], [(f"dc_{w}", f"Supply cable, {l}", s) for w, l, s in FW] + [("te_plug_a", "Trunk A plug (TE 2-pin), supply half", "A"), ("te_plug_b", "Trunk B plug (TE 2-pin), supply half", "B"), ("feed_plug", "Main board feed plug (TE mini 2-pin), supply half", "feed")]),
      prop("USB extension", DK, [0, 0, -220], [("usb_tail", "Short USB tail from the main board", "tail"), ("usb_joint", "USB joint, unplug here to lift the frame", "joint"), ("usb_ext", "USB extension, about 1.1 m of run", "extension"), ("usb_socket", "USB socket at the left end", "socket")]),
      prop("Audio tails", DK, [0, 0, -220], [("audio_tail_l", "Audio tail, left", "L"), ("audio_tail_r", "Audio tail, right", "R"), ("rca_l", "Inline RCA socket, left", "jack L"), ("rca_r", "Inline RCA socket, right", "jack R")]),
-     prop("Program button", [.8, .1, .1, 1], [0, 260, 0], [("program_button", "Program button, pocket not drawn", "button")]),
      prop("Shelf", [.93, .93, .91, 1], [0, 0, -420], [("shelf", "LACK shelf, 1900 x 260 mm", "shelf")], cover=1, tag="yours", how="Your shelf"),
      prop("Wall", [.8, .8, .76, .3], [0, 620, 0], [("wall_back", "Wall", "wall")], cover=1, tag="yours", how="Your wall")]
 out = D / "viewer.html"

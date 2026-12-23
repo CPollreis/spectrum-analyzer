@@ -1,0 +1,11 @@
+# Printed fit check for one LED column: slot, wire loop, clips and plug space (Caleb chose this over the mock-up). Not part of the build.
+# Same coordinates as the frame, column center at x = 0. Rest it on two equal stacks of books, 60 or taller, with the slot between them.
+# Export, run in cad/, one file per part (jig stands on its base, wall lies flat):
+# (cat common.sculta slot_jig.sculta; echo 'del("slot_jig_wall")'; echo 'slot_jig = slot_jig | align_z0(0)') | sculta eval --strict --out print/slot_jig.stl
+# (cat common.sculta slot_jig.sculta; echo 'del("slot_jig")'; echo 'slot_jig_wall = slot_jig_wall | rot(90, 0, 0) | align_z0(0)') | sculta eval --strict --out print/slot_jig_wall.stl
+_jt = gz(8) + 12
+_jw = box(76, 6, _jt - zt + 1, at=(0, 72, 0), z0=zt - 1) | cut(box(11, 20, row_pitch - row_t), at=[(-22, 72, gz(3)), (22, 72, gz(3)), (-22, 72, gz(8)), (22, 72, gz(8))])
+_jh = (row_pitch - row_t) / 2
+def f_jp(x) = cyl(7, _jt - zt + 1, at=(x, 78, 0), z0=zt - 1) | add(cyl(8, gz(3) - _jh - zt + 1, at=(x, 78, 0), z0=zt - 1)) | add(cyl(8, gz(8) - gz(3) - 2 * _jh, at=(x, 78, 0), z0=gz(3) + _jh)) | add(cyl(8, _jt - gz(8) - _jh, at=(x, 78, 0), z0=gz(8) + _jh))
+slot_jig = box(110, 52, 6, at=(0, 76, 0), z0=zu) | add(_jw) | add(f_jp(-29)) | add(f_jp(29)) | add(box(10, 15.9, 14, at=(15.5, 84.95, 0), z0=zt - 1)) | add(box(20, 2.4, 11, z0=zt - 1), at=[(-34, 91.7, 0), (34, 91.7, 0)]) | add(box(88, 2.6, 11, at=(0, 97.7, 0), z0=zt - 1)) | cut(box(16, 10, 30, at=(0, 79.5, zt - 3)))
+slot_jig_wall = box(88, 3, 120, at=(0, 94.6, 0), z0=zt + 0.02)

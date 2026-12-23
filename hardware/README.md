@@ -1,23 +1,54 @@
-# Hardware
+# Boards
 
-| Path | Contents |
-| --- | --- |
-| `DESIGN.md` | Start here: connections, interfaces, pin map, power and mechanical limits |
-| `INTERFACE.md` | For firmware: samples in, pixels out, pin list and bring-up checklist |
-| `main_board/` | Teensy 4.1, audio input and LED data. 128 x 84 mm, 4 layers, 1 needed |
-| `bay_board/` | Fused power and data for 4 LED columns. 90 x 58 mm, 2 layers, 8 needed |
-| `notes/` | Calculations, part choices, interface explanations and reading links |
-| `MECHANICAL_HANDOFF.md` | History of the CAD handoff. `SPECS.md` is current |
+**Do next:** settle the open [column protection](../docs/design/LEDS.md#open-one-column-is-not-protected-on-its-own) question. It is the last design question before ordering.
 
-Each board folder has the KiCad 10 project, a schematic PDF, renders and a `fab/` folder with the gerber zip, BOM, placement file and hand-fit list.
+**Status:** both boards are at rev B and pass KiCad's checks. Nothing is ordered, built or tested. Rev A was reviewed by AI only, and no person has reviewed either board yet.
 
-Status: rev B of both boards adds e-fuses and passes KiCad's checks. Rev A was reviewed by AI only. No person has reviewed either board yet. Nothing is built or tested.
+| Board | What it does | Size | Needed |
+| --- | --- | --- | --- |
+| `main_board/` | [Teensy](../docs/design/CONTROLLER.md), [audio input](../docs/design/AUDIO.md), LED data | 128 x 84 mm, 4 layers | 1 |
+| `bay_board/` | [Fused power and data](../docs/design/LEDS.md#electrical) for 4 columns | 90 x 58 mm, 2 layers | 8 |
 
-## Test before trusting
-- Denon TAPE OUT level: at most 2.7 Vrms, and unaffected by the volume knob.
-- PCM1863 running from its reset defaults without I2C setup.
-- 5 V supply starting up with all boards connected.
-- Current of one LED column at full white, to set the firmware's 24 A total cap and 3.75 A cap per bay.
-- Main board e-fuse: 5 V reaches the +5V test point, and the board stays off with a current-limited supply reversed. Do it before fitting the Teensy.
-- Bay e-fuse: no trip at the 3.75 A bay cap (uncapped full white is about 4.8 A and may trip it, because it can trip from about 4.5 A), trip on a deliberate short, reset after 10 s off. Do it on one bay first.
-- Trunk voltage at each bay under load, to catch a poor splice that a no-load reading would miss.
+Each folder has the KiCad 10 project, a schematic PDF, renders and a `fab/` folder with the order files.
+
+---
+
+## 1. Order
+
+**First order, rev B:** 5 main boards with 2 assembled, and 5 bay boards with all 5 assembled. JLCPCB Economic assembly, top side only.
+
+1. Upload the gerber zip, BOM and `*_jlcpcb.csv` placement file from each `fab/` folder.
+2. Leave main board D4 to D7 unfitted.
+3. In the JLCPCB preview, check pin 1 of every chip. Main board U8 and bay board U2 matter most.
+
+**Do not replace the `*_jlcpcb.csv` files with a fresh KiCad export.** They hold rotation fixes for U1 to U6 and D1 (main board) and U1 (bay board). The e-fuses need none.
+
+Through-hole parts are in the hand-fit lists. You solder those.
+
+---
+
+## 2. Test the main board
+
+1. Leave the Teensy out. Connect a current-limited 5 V supply. The +5V test point must read 5 V.
+2. Reverse the supply. The board must stay off.
+3. [Cut the VUSB-VIN trace](../docs/design/CONTROLLER.md#cut-the-vusb-vin-trace) and fit the Teensy.
+4. Check that the ADC runs without setup, using its [status registers](../docs/design/AUDIO.md#adc-status-registers).
+5. Measure the Denon TAPE OUT. It must be 2.7 Vrms at most, and the volume knob must not change it.
+
+## 3. Test one bay board
+
+1. Run it at the 3.75 A cap. The e-fuse must not trip.
+2. Short an output on purpose. The e-fuse must trip.
+3. Turn 5 V off for 10 s. It must work again.
+4. Measure one column at full white. Use it to correct the [current caps](../docs/design/LEDS.md#current-caps).
+
+Uncapped full white is about 4.8 A and may trip the e-fuse. That is expected.
+
+## 4. Test the whole system
+
+1. Turn on 5 V with all boards connected. The supply must start.
+2. Measure the trunk voltage at each bay under load. A poor splice only shows up under load.
+
+---
+
+**Need a calculation?** [Audio and power](notes/audio_power.md), [Teensy](notes/teensy_interfaces.md).

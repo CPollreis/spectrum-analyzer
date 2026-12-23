@@ -1,14 +1,21 @@
-# Teensy 4.1 interfaces
+# Teensy 4.1 background
 
-Library source was read on 2026-12-21 (master branches). Facts without a tag were read in a primary source. **UNVERIFIED** means they were not. **ESTIMATE** means calculated or judged here, not measured.
+**Looking for pins or settings?** Open [Controller](../../docs/design/CONTROLLER.md#firmware) or [LEDs](../../docs/design/LEDS.md#firmware). This file explains why they work.
 
-## Short answers
+| I want to know | Go to |
+| --- | --- |
+| Can LEDs and audio run together? Yes, from the source code | [Section 1](#1-octows2811-next-to-i2s-input) |
+| How the audio clocks are set | [Section 2](#2-i2s1-as-the-library-configures-it) |
+| Why these pins and buffers | [Section 3](#3-pins-and-buffers) |
+| Teensy dimensions | [Section 4](#4-teensy-41-footprint) |
+| FFT, LED and memory limits | [Section 5](#5-timing-budget) |
+| What each connection is, in plain words | [Section 6](#6-the-interfaces-in-plain-language) |
 
-- OctoWS2811 can drive 32 outputs on the pins below while `AudioInputI2S` runs. No shared pin, timer, clock or interrupt was found in source. This is a source review, not a bench test.
-- All 42 edge pins are used exactly once. There are no spares.
-- The sides cannot split 16/16 with straight routing. Pins 31 and 32 (left side) go around the front end of the Teensy to bay 8.
-- Use the 74AHCT541, not the 245.
-- Pull the buffer enable up to 3.3 V, never 5 V. Teensy pins are not 5 V tolerant.
+- **UNVERIFIED** means not read in a primary source.
+- **ESTIMATE** means calculated or judged, not measured.
+- Library source was read on 2026-12-21.
+
+---
 
 ## 1. OctoWS2811 next to I2S input
 
@@ -32,6 +39,8 @@ Details that matter:
 
 Sources: [OctoWS2811_imxrt.cpp](https://github.com/PaulStoffregen/OctoWS2811/blob/master/OctoWS2811_imxrt.cpp), [input_i2s.cpp](https://github.com/PaulStoffregen/Audio/blob/master/input_i2s.cpp), [DMAChannel.cpp](https://github.com/PaulStoffregen/cores/blob/master/teensy4/DMAChannel.cpp), [core_pins.h](https://github.com/PaulStoffregen/cores/blob/master/teensy4/core_pins.h), [PJRC timer list](https://www.pjrc.com/store/teensy41.html), [PJRC OctoWS2811 page](https://www.pjrc.com/teensy/td_libs_OctoWS2811.html). The Teensy4_PinList example that PJRC names is the one to study.
 
+---
+
 ## 2. I2S1 as the library configures it
 
 | Signal | Pin | Direction | Rate |
@@ -48,55 +57,11 @@ Sources: [OctoWS2811_imxrt.cpp](https://github.com/PaulStoffregen/OctoWS2811/blo
 
 Sources: `AudioOutputI2S::config_i2s` in [output_i2s.cpp](https://github.com/PaulStoffregen/Audio/blob/master/output_i2s.cpp), [RT1060 manual, PJRC annotated](https://www.pjrc.com/teensy/IMXRT1060RM_rev3_annotations.pdf), [PCM1861 datasheet](https://www.ti.com/lit/ds/symlink/pcm1861.pdf).
 
-## 3. Pin map
+---
 
-> Superseded: the routed board reverses the pin order inside each bay, and the encoder was dropped. Use the map in `../DESIGN.md`.
+## 3. Pins and buffers
 
-Seen from above, component side up, USB toward the back edge. Bays run back to front on each edge: 1, 2, 3, 4 on the left and 5, 6, 7, 8 on the right.
-
-`B3.2` means bay 3, column 2 of that bay. Position 1 is at the USB end.
-
-| Pos | Left pin | Use | Right pin | Use |
-| --- | --- | --- | --- | --- |
-| 1 | GND | GND | VIN | 5 V after Schottky |
-| 2 | 0 | Encoder A | GND | GND |
-| 3 | 1 | Encoder B | 3.3V | Output, 250 mA max |
-| 4 | 2 | Encoder switch | 23 | I2S MCLK |
-| 5 | 3 | B1.1 | 22 | Buffer enable, active low |
-| 6 | 4 | B1.2 | 21 | I2S BCLK |
-| 7 | 5 | B1.3 | 20 | I2S LRCLK |
-| 8 | 6 | B1.4 | 19 | I2C SCL |
-| 9 | 7 | B2.1 | 18 | I2C SDA |
-| 10 | 8 | I2S data in | 17 | B5.4 |
-| 11 | 9 | B2.2 | 16 | B5.3 |
-| 12 | 10 | B2.3 | 15 | B5.2 |
-| 13 | 11 | B2.4 | 14 | B5.1 |
-| 14 | 12 | B3.1 | 13 | B6.4 (also the on-board LED) |
-| 15 | 3.3V | Output | GND | GND |
-| 16 | 24 | B3.2 | 41 | B6.3 |
-| 17 | 25 | B3.3 | 40 | B6.2 |
-| 18 | 26 | B3.4 | 39 | B6.1 |
-| 19 | 27 | B4.1 | 38 | B7.4 |
-| 20 | 28 | B4.2 | 37 | B7.3 |
-| 21 | 29 | B4.3 | 36 | B7.2 |
-| 22 | 30 | B4.4 | 35 | B7.1 |
-| 23 | 31 | **B8.1** | 34 | B8.4 |
-| 24 | 32 | **B8.2** | 33 | B8.3 |
-
-The same map by display column:
-
-| Columns | Bay | Pins, in column order |
-| --- | --- | --- |
-| 1 to 4 | 1 | 3, 4, 5, 6 |
-| 5 to 8 | 2 | 7, 9, 10, 11 |
-| 9 to 12 | 3 | 12, 24, 25, 26 |
-| 13 to 16 | 4 | 27, 28, 29, 30 |
-| 17 to 20 | 5 | 14, 15, 16, 17 |
-| 21 to 24 | 6 | 39, 40, 41, 13 |
-| 25 to 28 | 7 | 35, 36, 37, 38 |
-| 29 to 32 | 8 | 31, 32, 33, 34 |
-
-Count: 32 LED + 4 I2S + 1 enable + 3 encoder + 2 I2C = 42. A script checked that pins 0 to 41 each appear once and that no two share a GPIO bit.
+The pin map is in [LEDs](../../docs/design/LEDS.md#pin-list).
 
 ### Why the sides look like this
 
@@ -104,25 +69,12 @@ The left side has 22 I/O pins and the right has 20. I2S clocks and I2C take 5 on
 
 The one planned crossing is I2S data: pin 8 is on the left and the ADC will be on the right. Take it under the Teensy on the back layer over solid ground.
 
-### Connector order: check before layout
-
-Columns are in reverse order on the right because an RJ45 on the right edge is rotated 180 degrees from one on the left. The map assumes **pin 1 is nearest the back on the left edge and nearest the front on the right edge**. KiCad's `RJ45_Amphenol_54602-x08_Horizontal` and `RJ45_Ninigi_GE` appear to do this. `RJ45_Amphenol_RJHSE5380` appears to be mirrored. If a mirrored jack is chosen, reverse the four pins inside every bay (B1 becomes 6, 5, 4, 3, and so on). Opening directions were inferred from footprint outlines, so check the jack drawing.
-
 ### Buffers: 74AHCT541
 
 Both parts are octal, have the same data pin positions, and accept a 2.0 V high level, so 3.3 V drives them properly. The 541 is better because it only goes one way. A 245 with its direction pin wrong would drive 5 V into the Teensy.
 
-| Buffer | Bays | Rotation | A1 to A8 (Teensy pins) |
-| --- | --- | --- | --- |
-| U_L1 | 1, 2 | 180 degrees | 11, 10, 9, 7, 6, 5, 4, 3 |
-| U_L2 | 3, 4 | 180 degrees | 30, 29, 28, 27, 26, 25, 24, 12 |
-| U_R1 | 5, 6 | 0 degrees | 17, 16, 15, 14, 13, 41, 40, 39 |
-| U_R2 | 7, 8 | 0 degrees | 38, 37, 36, 35, 34, 33, 32, 31 |
-
-- Rotation 0 means inputs on the left with IC pin 1 toward the back. Each Y output goes to the same column as its A input.
-- Pin 22 drives both enable pins on all four chips. Fit 10k from that net to 3.3 V. Use the ADC's 3.3 V regulator, so the buffers stay off even with the Teensy unplugged.
+- Pin 22 drives both enable pins on all four chips. The board holds that net off with a divider from the buffers' own 5 V, see [Controller](../../docs/design/CONTROLLER.md#led-buffers).
 - Bay board pulldowns then hold the LED data low while the buffers are off.
-- Stock seen in the JLCPCB snapshot of 2026-12-21: Nexperia 74AHCT541PW,118, TSSOP-20, LCSC C84548, 7,658 pieces. TSSOP has 0.65 mm pitch, which is hand-solderable with care. No SOIC version appeared in that search.
 
 Sources: [SN74AHCT541](https://www.ti.com/lit/ds/symlink/sn74ahct541.pdf), [SN74AHCT245](https://www.ti.com/lit/ds/symlink/sn74ahct245.pdf).
 
@@ -132,7 +84,9 @@ Sources: [SN74AHCT541](https://www.ti.com/lit/ds/symlink/sn74ahct541.pdf), [SN74
 - Pin 13 also drives the on-board LED through 470 ohm. That is a light load. The LED will flicker with the data. If the bootloader blinks it, the disabled buffers keep that off the strip.
 - No edge pin is shared with the SD card, Ethernet, USB host or memory chips. These use other pads.
 - Every output pad here resets to GPIO mode, which matters because OctoWS2811 does not set the pin mux itself.
-- Pull-ups for the encoder and I2C must go to 3.3 V.
+- I2C pull-ups must go to 3.3 V.
+
+---
 
 ## 4. Teensy 4.1 footprint
 
@@ -153,13 +107,9 @@ Origin at the board centre, USB up, x right, y **down** (KiCad convention), in m
 
 **VUSB-VIN cut.** It is on the underside at the USB end, a pair of joined pads between the VIN hole and the USB connector, beside the VUSB pad (roughly x = +5, y = -29, read from PJRC's photo, position UNVERIFIED). Cut it **before** plugging the Teensy into its sockets, then check with a meter that VIN and VUSB are open.
 
-**Consequence:** after the cut, USB alone does not power the Teensy. The 5 V supply must be on to upload code.
-
-**Library parts.** KiCad 10.0.9 has no Teensy symbol or footprint. [XenGi/teensy.pretty](https://github.com/XenGi/teensy.pretty) and [XenGi/teensy_library](https://github.com/XenGi/teensy_library) are MIT licensed. Their 48 edge holes and edge pin names match PJRC. The two USB data pads are about 0.2 mm off, and the footprint adds inner through-holes we do not need, which block routing under the Teensy.
-
-**Recommendation:** use the XenGi symbol (keep the MIT notice) and draw a simple footprint: two 1x24 female sockets, 2.54 pitch, 15.24 apart, plus the outline. Number pads 1 to 24 down the left and 25 to 48 up the right, which matches the symbol. Leave the unused inner symbol pins unconnected or remove them.
-
 Sources: [dimension drawing](https://www.pjrc.com/teensy/dimensions_teensy41.png), [card front](https://www.pjrc.com/teensy/card11a_rev4_web.pdf), [card back](https://www.pjrc.com/teensy/card11b_rev4_web.pdf), [schematic](https://www.pjrc.com/teensy/schematic41.png).
+
+---
 
 ## 5. Timing budget
 
@@ -178,7 +128,7 @@ To separate two close notes you must listen for longer. Bin spacing is 1 / (wind
 
 A Hann window also spreads a pure tone over about 3 to 4 bins, so neighbouring bass bands stay partly blurred even when none is empty.
 
-**Starting point to try:** 4096 points, 40 Hz to 16 kHz, a new FFT every 512 samples (86 per second). Overlap keeps updates frequent, although bass still reacts over the 93 ms window. A later improvement is a long FFT for bass and a short one for treble.
+The sizes in use are in [Audio](../../docs/design/AUDIO.md#fft-settings-to-start-with).
 
 The stock Audio library provides only 256 and 1024 point FFT objects. A 4096-point FFT means collecting samples (for example with `AudioRecordQueue`) and calling CMSIS-DSP.
 
@@ -189,14 +139,14 @@ The stock Audio library provides only 256 and 1024 point FFT objects. A 4096-poi
 | 1024 real, windowed, power | 54 us | [OpenAudio header](https://github.com/chipaudette/OpenAudio_ArduinoLibrary/blob/master/analyze_fft1024_F32.h), author's Teensy 4.0 figure |
 | 4096 complex, windowed, power | 530 us worst update | [OpenAudio header](https://github.com/chipaudette/OpenAudio_ArduinoLibrary/blob/master/analyze_fft4096_iqem_F32.h), Teensy 4.0 |
 | 4096 real | Under about 530 us | ESTIMATE. A real FFT needs roughly half the work |
-| 86 FFTs per second at 530 us | About 5% of the CPU | Calculated |
+| 172 of each size per second (530 + 54 us) | About 10% of the CPU | Calculated |
 
 Teensy 4.0 and 4.1 both run at 600 MHz. No PJRC benchmark was found, so time it on the real board.
 
 ### LED frame
 
 - Data: 20 LEDs x 24 bits x 1.25 us = **600 us**. All 32 columns are sent at once.
-- The library waits 900 us from the start of one frame before starting the next (600 us data plus 300 us reset). The ceiling is about 1,100 frames per second, far above the 86 needed.
+- The library waits 900 us from the start of one frame before starting the next (600 us data plus 300 us reset). The ceiling is about 1,100 frames per second, far above the 172 FFT results per second.
 - `show()` also spends CPU time building the bit patterns, about 0.1 ms (ESTIMATE).
 
 ### RAM
@@ -208,6 +158,8 @@ Teensy 4.0 and 4.1 both run at 600 MHz. No PJRC benchmark was found, so time it 
 | 4096 float samples, window and FFT work buffers | 48 to 64 KB |
 | Audio blocks | About 0.26 KB each |
 | **Total** | **Under 100 KB of 1,024 KB** |
+
+---
 
 ## 6. The interfaces in plain language
 
@@ -222,15 +174,3 @@ Teensy 4.0 and 4.1 both run at 600 MHz. No PJRC benchmark was found, so time it 
 **WS2812 one-wire data (board to strips).** There is no clock wire. Each bit is a 1.25 us pulse: short high means 0, long high means 1. Each LED keeps the first 24 bits and passes on the rest. A quiet gap makes them all update. OctoWS2811 uses 0.30 us and 0.75 us highs, inside the 0.4 and 0.8 us +/-0.15 us limits in the datasheet linked here. The exact chip on the purchased strip is UNVERIFIED. [WS2812B datasheet](https://cdn-shop.adafruit.com/datasheets/WS2812B.pdf)
 
 **3.3 V to 5 V level shifting.** A 5 V WS2812B wants at least 0.7 x 5 = 3.5 V to see a high. Teensy gives 3.3 V, which may work on the bench and then fail. An AHCT buffer accepts anything above 2.0 V as high and outputs a full 5 V. [PJRC signal quality notes](https://www.pjrc.com/teensy/td_libs_OctoWS2811.html)
-
-## 7. Contract comments
-
-1. **State the pull-up rail.** Buffer enable, encoder and I2C pull-ups go to 3.3 V. The contract does not say.
-2. **Choose the 74AHCT541** for all four main board buffers.
-3. **I2S pins are confirmed:** MCLK 23, BCLK 21, LRCLK 20, data 8. Remove that VERIFY.
-4. **Add the bay order** (1 to 4 and 5 to 8, back to front) and the RJ45 orientation.
-5. **Space at the right rear is tight.** The ADC, audio header, bay 5 jack and right-hand buffers all want it. Four 16.3 mm wide jacks need about 65 mm of the 84 mm edge, so push the right-hand jacks toward the front and leave the rear for audio.
-6. **Keep the front clear.** With the USB shell flush with the back edge, about 22 mm remains in front of the Teensy. Pins 31 and 32 need part of it.
-7. **Note that uploads need the 5 V supply on** once VUSB-VIN is cut. The Schottky is still useful for reverse protection. About 4.6 V at VIN is inside the 3.6 to 5.5 V range.
-8. **Hum risk while programming.** A USB cable from the PC joins PC ground to Denon ground through this board and can create a ground loop. Judge the noise floor with USB unplugged.
-9. **No spare pins.** Any extra button or sensor should use the I2C header.

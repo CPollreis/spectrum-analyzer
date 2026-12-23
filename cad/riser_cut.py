@@ -15,7 +15,7 @@ def back(a, b, grips, notch=None):   # backing board seen from the front, x and 
     q += [(b, -104), (b, 56)]
     for g in sorted(grips, reverse=True): q += [(g + 25, 56), (g + 25, 38), (g - 25, 38), (g - 25, 56)]
     return q + [(a, 56)]
-PIN = [(10, -25), (10, -80), (437, -52), (898.5, -25), (898.5, -80), (920.5, -25), (920.5, -80), (1382, -52), (1838, -25), (1838, -80)]
+PIN = [(10, -25), (10, -80), (437, -52), (456.5, -80), (898.5, -25), (898.5, -80), (920.5, -25), (920.5, -80), (1362.5, -80), (1382, -52), (1838, -25), (1838, -80)]
 J = [-9, 445.5, SEAM, 1373.5, 1857]
 P = {"skin_left": (rect(XL, SEAM - .5, BOTF, TOP), []), "skin_right": (rect(SEAM + .5, XR, BOTF, TOP), []),
      "skin_side": ([(-26.5, BOT), (120, BOT), (120, TOP), (86, TOP), (86, 381), (0, 381), (0, TOP), (-26.5, TOP)], [])}
@@ -48,5 +48,13 @@ for s, x in (("left", XL), ("right", XR - 3)):
     o += f"skin_side_{s} = extrude2d([{', '.join(f'({u}, {v})' for u, v in q)}], 0, 3) | rot(90, 0, 0) | rot(0, 0, 90) | move({x}, 0, 0)" + m(f"skin_side_{s}", *AC)
 pin = "cyl(4, 27.8, axis=y, at=({x}, -12.1, {z})) | add(cyl(10, 0.8, axis=y, at=({x}, -26.4, {z}))) | cut(box(1.2, 24, 12, at=({x}, -6, {z})))"
 o += "panel_pins = " + pin.format(x=PIN[0][0], z=PIN[0][1]) + "".join(f" | add({pin.format(x=x, z=z)})" for x, z in PIN[1:]) + m("panel_pins", "(0.9, 0.6, 0.2)", .6)
-(D / "skin_proposed.sculta").write_text(o)
+# Foam tape, 1 mm. Strips on the backing miss the pin heads and finger grips. Boxes are x0, x1, y0, y1, z0, z1.
+TP = {"tape_front": [(a + 1, b - 1, YF + 3, YB, 8, 33) for a, b in ((-9, 445.5), (445.5, 909), (910, 1373.5), (1373.5, 1857))]
+          + [(a + 1, b - 1, YF + 3, YB, -103, -91) for a, b in ((-9, 36), (420, 445.5), (445.5, 909), (910, 1373.5), (1373.5, 1857))],
+      "tape_side_block": [(x, x + 1, y, y + 25, -95, -10) for x in (-10, 1857) for y in (0, 75)],
+      "tape_side_upright": [(x, x + 1, 30.5, 55.5, z - 12.5, z + 12.5) for x in (-10, 1857) for z in (28, 150, 360)],
+      "tape_strips": [(x - 19, x + 19, -14, -13, z, z + 8) for x in [39.5 + 58 * k for k in (3, 7, 11, 15, 19, 23, 27)] for z in (7, 42)] + [(a, a + 11, -14, -13, z, z + 8) for a in (0, 1837) for z in (7, 42)]}
+bx = lambda q: f"box({q[1]-q[0]}, {q[3]-q[2]}, {q[5]-q[4]}, at=({(q[0]+q[1])/2}, {(q[2]+q[3])/2}, {(q[4]+q[5])/2}))"
+for n, B in TP.items(): o += f"{n} = {bx(B[0])}" + "".join(f" | add({bx(q)})" for q in B[1:]) + m(n, "(0.85, 0.85, 0.3)", .8)
+(D / "skin_proposed.sculta").write_text(o.replace("Tape (1 mm) is not drawn.", "Tape is 1 mm foam."))
 r = subprocess.run(["sculta", "eval", "--strict", "--out", str(D / "print/proposed_panel_pin.stl")], input='units("mm")\npin = ' + pin.format(x=0, z=0) + " | rot(-90, 0, 0) | align_z0(0)\n", text=True, capture_output=True); assert not r.returncode, r.stdout + r.stderr
