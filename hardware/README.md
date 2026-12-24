@@ -2,7 +2,7 @@
 
 **Do next:** settle the open [column protection](../docs/design/LEDS.md#open-one-column-is-not-protected-on-its-own) question. It is the last design question before ordering.
 
-**Status:** both boards are at rev B and pass KiCad's checks. Nothing is ordered, built or tested. Rev A was reviewed by AI only, and no person has reviewed either board yet.
+**Status:** the main board is at rev C and the bay board is at rev B. Both pass KiCad's checks. Nothing is ordered, built or tested. Rev B went to a human reviewer. Nobody has reviewed main board rev C yet.
 
 | Board | What it does | Size | Needed |
 | --- | --- | --- | --- |
@@ -21,11 +21,11 @@ Each folder has the KiCad 10 project, a schematic PDF, renders and a `fab/` fold
 
 ## 1. Order
 
-**First order, rev B:** 5 main boards with 2 assembled, and 5 bay boards with all 5 assembled. JLCPCB Economic assembly, top side only.
+**First order:** 5 main boards (rev C) with 2 assembled, and 5 bay boards (rev B) with all 5 assembled. JLCPCB Economic assembly, top side only.
 
 1. Upload the gerber zip, BOM and `*_jlcpcb.csv` placement file from each `fab/` folder.
 2. Leave main board D4 to D7 unfitted.
-3. In the JLCPCB preview, check pin 1 of every chip. Main board U8 and bay board U2 matter most.
+3. In the JLCPCB preview, check pin 1 of every chip. Main board U8 and bay board U2 matter most. Check main board J14 too: its three small pads must sit on the Teensy side. Its placement angle has never been checked in the preview.
 
 **Do not replace the `*_jlcpcb.csv` files with a fresh KiCad export.** They hold rotation fixes for U1 to U6 and D1 (main board) and U1 (bay board). The e-fuses need none.
 

@@ -32,7 +32,7 @@ pool = ThreadPoolExecutor(4)
 real = [(h, v) for h, v in zip(hits, pool.map(lambda h: shared(*h.split(", ")), hits)) if isinstance(v, str) or v > 0.5]
 print(f"PROPOSED PARTS  {len(new)} parts, {len(pairs)} nearby pairs, {len(touch)} touching, {len(hits)} measured, {len(real)} overlaps {real}")
 # Every tape pad must touch a part on both faces. Shift the pads 0.1 into each side: shared volume / 0.1 = bonded area.
-TAPE = {"tape_front": (1, ["skin_left", "skin_right"], [f"backing_{i}" for i in range(1, 5)]), "tape_strips": (1, [f"front_{i}" for i in range(1, 5)], [f"rib_{i}" for i in range(1, 8)] + ["upright_left_lower", "upright_right_lower"]),
+TAPE = {"tape_front": (1, ["skin_left", "skin_mid", "skin_right"], [f"backing_{i}" for i in range(1, 5)]), "tape_strips": (1, [f"front_{i}" for i in range(1, 5)], [f"rib_{i}" for i in range(1, 8)] + ["upright_left_lower", "upright_right_lower"]),
         "tape_side_block": (0, ["skin_side_left", "riser_block_5"], ["riser_block_1", "skin_side_right"]), "tape_side_upright": (0, ["skin_side_left", "upright_right_lower", "upright_right_upper"], ["upright_left_lower", "upright_left_upper", "skin_side_right"])}
 weak, jobs = [], []
 for t, (ax, *sides) in TAPE.items():
@@ -45,7 +45,8 @@ for t, k, js in jobs:
     got = sum(got) * 10; print(f"  {t} side {k:+d}: {got:.0f} of {full:.0f} mm2 bonded"); weak += [t] if got < .95 * full else []
 real += weak
 if "--render" in sys.argv:
+    scr = [n for n in new if n.startswith("screen_")] + ["helper_plate"]
     top = ["acrylic", "studs", "spacers", "lock_nuts", "lock_rings", "top_washers", "dome_nuts"]
-    J = [("riser_iso.png", ["wall_back"], "iso"), ("riser_box.png", ["wall_back", "skin_left", "skin_right", *[f"backing_{i}" for i in range(1, 5)], "panel_pins", *top], "iso"), ("riser_back.png", ["wall_back"], "back")]
+    J = [("riser_iso.png", ["wall_back"], "iso"), ("riser_box.png", ["wall_back", "skin_left", "skin_mid", "skin_right", *scr, *[f"backing_{i}" for i in range(1, 5)], "panel_pins", *top], "iso"), ("riser_back.png", ["wall_back"], "back")]
     with ThreadPoolExecutor(3) as ex: list(ex.map(lambda j: run("".join(f'del("{n}")\n' for n in j[1]), "--scene", "--view", j[2], "--size", 1600, "--render", D / "render" / j[0]), J))
 sys.exit(bool(real))

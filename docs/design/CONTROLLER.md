@@ -124,6 +124,7 @@ RJ45 pin 1 is nearest the front on the main board's left edge, and nearest the b
 | J10 | Audio |
 | J11 | I2C add-ons, STEMMA order: 1 SCL, 2 SDA, 3 3.3 V, 4 GND. Pin 1 is on the right. Its plug does not fit J10 |
 | J12, J13 | Program button. **Leave empty**, the button was dropped. J12 would need two extra pins on the Teensy's inner GND and Program holes |
+| J14 | Screen, data and ground only: 1 GND, 2 Teensy TX, 3 Teensy RX. JST GH 3-pin. The screen needs its own 5 V |
 
 ---
 
@@ -137,7 +138,8 @@ RJ45 pin 1 is nearest the front on the main board's left edge, and nearest the b
 | Audio | 23, 21, 20, 8. See [audio signals](AUDIO.md#signals) |
 | LED buffer enable | 22, low = on |
 | I2C | SDA 18, SCL 19 |
-| Spare | 0 (RX1), 1 (TX1) and 2, on test pads |
+| Screen (Serial1) | RX 0, TX 1, on J14 |
+| Spare | 2, on a test pad |
 
 LED data is 3.3 V at the Teensy and 5 V after the buffers. It is not inverted anywhere.
 

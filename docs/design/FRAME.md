@@ -41,6 +41,7 @@
 | Rib opening for cables | y 2 to 62, z 17.5 to 39.5 |
 | Clear floor between ribs | 192 in bays 2 to 7 |
 | LED slots | 16 x 10, at x = 25 + 58k, y = 79.5 |
+| Song screen | x 802.5 to 1045.5 at the front. `bottom_3` is notched 6 mm there, and 12 mm from x = 823.5 to 930. `front_2` and `front_3` stop at its edges |
 
 ### Uprights
 

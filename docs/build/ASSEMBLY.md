@@ -316,11 +316,22 @@ Do steps 18 to 20 for each column.
 2. Join the main board plug.
 3. Join the USB extension and the RCA cables.
 
-### 26. Fit the black acrylic box
+### 26. Fit the song screen
+
+![Bracket, plate and screen in front of block 3](../images/build_screen.png)
+
+**You need:** the screen, `proposed_screen_plate` with 2 magnets glued in, 4 short screws for the standoffs, the helper board and 3 cables. Fit the bracket and helper plate to block 3 before step 23.
+
+1. Power off. Screw the plate to the four lower standoffs. Check the screw length first, so they do not press on the screen.
+2. Plug in the ribbon and the power pair. Follow the [ribbon rules](../design/ENCLOSURE.md#screen-cables).
+3. Check that the data cable has its 1k resistor in the helper's TX wire. **It is required,** it keeps noise out of the audio. Then plug the ribbon and data cable into the helper.
+4. Stand the plate in the bracket's trough and tip the top back until the magnets hold.
+
+### 27. Fit the black acrylic box
 
 ![Side pieces and front panels going on](../images/build_black_box.png)
 
-**You need:** 2 fronts on their backing, 2 side pieces, 12 pins, tape
+**You need:** 3 fronts on their backing, 2 side pieces, 12 pins, tape
 
 1. Tape on the side pieces.
 2. Push the front pins into the holes in the blocks.
@@ -335,6 +346,7 @@ Do steps 18 to 20 for each column.
 | Back wall | Turn its four latches so the arms point back, then pull it straight back. It must come off before any LED channel |
 | An LED channel | Take off the back wall and unplug the joint. Pull the upper half straight back, then the lower half, leaning it back to lift out the tail and wire loop |
 | Trunk channel, base still open | Cut its two ties and pull out the trunk B wires. Slide it toward the back, then toward bay 6 until its left end clears rib 4, and lift that end out |
+| The microSD card | Turn the power off. Pull off the middle front panel. Tip the top of the screen forward, lift it 6 mm and set it down in front, cables still on. Reach in with tweezers and pull the card straight out. Not tried on real parts yet |
 | Teensy Program button | About 74 mm in from the back opening. A thin non-metal stick can reach it. Only needed if the firmware hangs |
 | The whole frame, off the riser | Unplug A, B, the feed, audio and USB. Peel the upright tape pads on the [side pieces](../design/ENCLOSURE.md#black-acrylic-box-sides) first |
 
@@ -371,6 +383,9 @@ Printed parts are counted in [CUTTING_AND_PRINTING.md](CUTTING_AND_PRINTING.md#h
 | Wall clips | 16x M3 x 12 button-head, washers and heat-set inserts |
 | Wall stops | 8x M3 x 12 flat-head and inserts |
 | Wall latches | 8x M3 x 16 flat-head, washers and lock nuts |
+| Screen bracket and helper plate | 5x 4 mm steel wood screws, 3 flat-head for the bracket. The magnets need steel heads |
+| Screen plate | 4x M2.5 screws. Measure the thread depth on the real screen before choosing their length. Also 2x 10 x 3 mm magnets |
+| Helper board | 4x M2.5 screws and nuts, and a 1k resistor for its TX wire |
 
 **Electrical**
 - 1x main board, 8x bay boards, 8x Cat5e patch cables (1.5 m or shorter).

@@ -160,7 +160,12 @@ J_PWR +5V -- U8 TPS259470A e-fuse ------------- +5V_MAIN --+
   - C37 3.3 nF slows the start, so the output capacitors charge gently.
   - Input survives -15 to 28 V. R57 must stay at 350k or more for reversed input.
   - 28 mohm typ, 45 max: about 0.02 V at 0.5 A.
-- **C7** was 1000 uF, now 100 uF. The larger value had no calculation behind it.
+- **C7** was 1000 uF, now 100 uF. The larger value had no calculation behind it. Rev C moved it 20 mm to the right, out of the way of the microSD card.
+- **J14 (rev C)** carries data and ground to the screen, no 5 V. Calculated, not measured:
+  - R61 and R62 (1k) limit the current into an unpowered side to about 3.3 mA per wire.
+  - R63 (100 ohm) keeps the screen's supply current out of the main board ground. With 48 mV between the two grounds (screen at 1.5 A on 2 m, main board at 0.24 A on 3 m, 18 AWG), about 0.5 mA flows. With a plain wire it would be hundreds of mA.
+  - C38 (100 nF) gives the data edges a short return path.
+  - If the screen loses its own ground wire, R63 limits the current to 51 mA at most, or 0.26 W, just over its 0.25 W rating.
 - **D3 / Teensy VIN**: allowed range is **3.6 to 5.5 V** [3]. Worst case: 5.0 - 0.02 (U8) - 0.45 (D3) = 4.5 V. OK. D3 stops USB power feeding the LED rail, but it does not stop 5 V reaching the PC. **The VUSB-VIN trace must still be cut**, as PJRC states.
 - With the trace cut, the Teensy does not run from USB alone. The 5 V supply must be on to program it.
 - **TPS7A2033**: IN 1, GND 2, EN 3 (tie to IN), NC 4, OUT 5. Input 1.6 to 6.0 V, output capacitance 1 to 200 uF, PSRR 92 dB at 1 kHz [10]. Chosen over the LP5907, which allows only 10 uF at the output and the ADC needs more than 30 uF.

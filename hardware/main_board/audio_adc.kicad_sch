@@ -1,5 +1,5 @@
 (kicad_sch (version 20250114) (generator "eeschema") (generator_version "9.0") (uuid "3380ffba-2f91-56bf-a885-23ad98fd0fb4") (paper "A3")
-(title_block (title "Tape-out input network and ADC") (date "2026-12-22") (rev "B") (company "Spectrum analyzer: main board") (comment 1 "Contract: hardware/DESIGN.md. Calculations: hardware/notes/audio_power.md"))
+(title_block (title "Tape-out input network and ADC") (date "2026-12-23") (rev "C") (company "Spectrum analyzer: main board") (comment 1 "Contract: hardware/DESIGN.md. Calculations: hardware/notes/audio_power.md"))
 (lib_symbols
 (symbol "Connector_Generic:Conn_01x04"
 	(pin_names

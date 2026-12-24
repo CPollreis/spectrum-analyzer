@@ -6,13 +6,14 @@ wallp = 175        # wall face. Shelf is 260 deep and the frame sits in its midd
 def f_blk(x) = box(38, 140, 100, at=(x, 50, 0), z0=rs + 3)
 def f_pad(x) = box(38, 130, 3, at=(x, 45, 0), z0=rs) | add(box(38, 130, 3, at=(x, 45, 0), z0=-3))
 riser_block_1 = f_blk(10) | cut(cyl(4, 50, axis=y), at=[(10, -20, -25), (10, -20, -80)]) | mat("riser_block_1", color=(0.72, 0.55, 0.36), roughness=0.6)
-riser_block_2 = f_blk(445.5) | cut(cyl(4, 50, axis=y), at=[(437, -20, -52), (456.5, -20, -80)]) | mat("riser_block_2", color=(0.72, 0.55, 0.36), roughness=0.6)
-riser_block_3 = f_blk(909.5) | cut(cyl(4, 50, axis=y), at=[(898.5, -20, -25), (898.5, -20, -80), (920.5, -20, -25), (920.5, -20, -80)]) | mat("riser_block_3", color=(0.72, 0.55, 0.36), roughness=0.6)
-riser_block_4 = f_blk(1373.5) | cut(cyl(4, 50, axis=y), at=[(1382, -20, -52), (1362.5, -20, -80)]) | mat("riser_block_4", color=(0.72, 0.55, 0.36), roughness=0.6)
+riser_block_2 = f_blk(445.5) | cut(cyl(4, 50, axis=y), at=[(434.5, -20, -25), (434.5, -20, -80), (456.5, -20, -25), (456.5, -20, -80)]) | mat("riser_block_2", color=(0.72, 0.55, 0.36), roughness=0.6)
+# Block 3 is 125 deep, 15 shorter at the front, to make room for the song screen and its bracket
+riser_block_3 = box(38, 125, 100, at=(909.5, 57.5, 0), z0=rs + 3) | mat("riser_block_3", color=(0.72, 0.55, 0.36), roughness=0.6)
+riser_block_4 = f_blk(1373.5) | cut(cyl(4, 50, axis=y), at=[(1362.5, -20, -25), (1362.5, -20, -80), (1384.5, -20, -25), (1384.5, -20, -80)]) | mat("riser_block_4", color=(0.72, 0.55, 0.36), roughness=0.6)
 riser_block_5 = f_blk(1838) | cut(cyl(4, 50, axis=y), at=[(1838, -20, -25), (1838, -20, -80)]) | mat("riser_block_5", color=(0.72, 0.55, 0.36), roughness=0.6)
 riser_pad_1 = f_pad(10) | mat("riser_pad_1", color=(0.2, 0.2, 0.22), roughness=0.6)
 riser_pad_2 = f_pad(445.5) | mat("riser_pad_2", color=(0.2, 0.2, 0.22), roughness=0.6)
-riser_pad_3 = f_pad(909.5) | mat("riser_pad_3", color=(0.2, 0.2, 0.22), roughness=0.6)
+riser_pad_3 = box(38, 115, 3, at=(909.5, 52.5, 0), z0=rs) | add(box(38, 115, 3, at=(909.5, 52.5, 0), z0=-3)) | mat("riser_pad_3", color=(0.2, 0.2, 0.22), roughness=0.6)
 riser_pad_4 = f_pad(1373.5) | mat("riser_pad_4", color=(0.2, 0.2, 0.22), roughness=0.6)
 riser_pad_5 = f_pad(1838) | mat("riser_pad_5", color=(0.2, 0.2, 0.22), roughness=0.6)
 # The front boards are the backing of the press-fit panels in skin_proposed.sculta. 8 mm holes, 25 deep, in the blocks take their pins.

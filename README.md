@@ -47,6 +47,7 @@ Each topic has the same sections: **Mechanical, Electrical, Firmware**. A sectio
 | Order and test the boards | [Boards](hardware/README.md) |
 | Put it together | [Assembly](docs/build/ASSEMBLY.md) |
 | Write the FFT | [FFT plan](firmware/FFT_PLAN.md) |
+| Write the song recognition | [Song recognition plan](firmware/SHAZAM_PLAN.md) |
 | Get code running on real hardware | [Bring-up](firmware/BRINGUP.md) |
 
 ## Rebuild the CAD

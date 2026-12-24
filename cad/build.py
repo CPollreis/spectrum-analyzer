@@ -18,6 +18,12 @@ K = 0.1      # seam relief per edge
 screws = [(x + d, y) for x in RIBS for d in (-12, 12) for y in (10, 55, 96)] + [(x, y) for x in (6, 1842) for y in (10, 55, 85)]
 FEET = [39.5 + 58 * k for k in range(1, 30, 4)]   # wall stops and latches, middle of each bay
 NW, NH = 11, 12   # notch in the bottom edge of the back wall at each latch
+# Song screen, Waveshare 10.1-DSI-TOUCH-A in the middle of the unit (Caleb, 2026-12-23). riser_cut.py reads SCREEN and draws the screen and its holder.
+# front_2 and front_3 stop beside it, which also opens the way to the microSD card. bottom_3 gets a 6 mm notch for the back of the screen
+# and a pocket 12 deep for the ribbon plug and its fold. Plug depth is a guess, so measure a real screen with both cables in before cutting.
+SCREEN = 924
+GAP = (SCREEN - 121.5, SCREEN + 121.5)      # 2 mm wider than the glass on each side
+POCKET = (SCREEN - 100.5, SCREEN + 6)
 def piece(name, xs, i, v0, v1, circ, rect):
     a = xs[i] + (K if i else 0.4); b = xs[i + 1] - (K if i < len(xs) - 2 else 0.4)
     return dict(name=name, a=a, b=b, v0=v0, v1=v1,
@@ -35,6 +41,10 @@ for i in range(4):
     P.append(piece(f"front_{i+1}", TOP, i, T + .2, T + 44.8, [], []))
     P.append(piece(f"back_{i+1}", TOP, i, T + .2, T + 44.8, bs, vents))
 
+part_ = {p["name"]: p for p in P}
+part_["front_2"]["b"], part_["front_3"]["a"] = GAP
+part_["bottom_3"]["e"] = [(GAP[0], 0), (GAP[0], 6), (POCKET[0], 6), (POCKET[0], 12), (POCKET[1], 12), (POCKET[1], 6), (GAP[1], 6), (GAP[1], 0)]   # x, depth from the front edge
+CUTOFF = {"bottom_3": 6 * (GAP[1] - GAP[0]) + 6 * (POCKET[1] - POCKET[0])}
 # Black back wall, two plain rectangles. The seam is hidden behind the LED channel of column 16. 5 mm holes give the M3 clip screws room to line up.
 WCLIP = [(54 + 58 * k, 57 + 9 + 3.8 + 16.6 * g) for k in (1, 5, 9, 13, 16, 20, 25, 29) for g in (1, 16)]   # used for the holes, z must match gz(), checked below
 WALLS = [dict(name=f"backwall_{i+1}", a=a, b=b, v0=57, v1=380, c=[(x, z, 2.5) for x, z in WCLIP if a < x < b], r=[], n=[x for x in FEET if a < x < b]) for i, (a, b) in enumerate([(-9, 894.75), (895.25, 1857)])]
@@ -48,7 +58,7 @@ def dxf(name, items):
             o.extend(["0","LINE","8","CUT","10",f(a[0]),"20",f(a[1]),"11",f(b[0]),"21",f(b[1])])
     for p, ox, oy in items:
         A, B = p["a"] - ox, p["v0"] - oy
-        q = [(ox, oy)] + [(x + d - A, h + oy) for x in p.get("n", []) for d, h in ((-NW/2, 0), (-NW/2, NH), (NW/2, NH), (NW/2, 0))] + [(p["b"] - A, oy), (p["b"] - A, p["v1"] - B), (ox, p["v1"] - B)]
+        q = [(ox, oy)] + [(x + d - A, h + oy) for x in p.get("n", []) for d, h in ((-NW/2, 0), (-NW/2, NH), (NW/2, NH), (NW/2, 0))] + [(x - A, h + oy) for x, h in p.get("e", [])] + [(p["b"] - A, oy), (p["b"] - A, p["v1"] - B), (ox, p["v1"] - B)]
         for a, b in zip(q, q[1:] + q[:1]): o.extend(["0","LINE","8","CUT","10",f(a[0]),"20",f(a[1]),"11",f(b[0]),"21",f(b[1])])
         for x, y, w, h in p["r"]: rect(x - w/2 - A, y - h/2 - B, x + w/2 - A, y + h/2 - B)
         for x, y, r in p["c"]: o.extend(["0","CIRCLE","8","CUT","10",f(x - A),"20",f(y - B),"40",f(r)])
@@ -86,6 +96,8 @@ def solid(p):
             s += f" | cut(cyl({r}, 30), at=[" + ", ".join(f"({x}, {y}, {zc})" for x, y, q in p["c"] if q == r) + "])"
         for wh in sorted({q[2:] for q in p["r"]}):
             s += f" | cut(box({wh[0]}, {wh[1]}, 30), at=[" + ", ".join(f"({x}, {y}, {zc})" for x, y, *q in p["r"] if tuple(q) == wh) + "])"
+        for (x0, d), (x1, _) in zip(p.get("e", [])[1::2], p.get("e", [])[2::2]):   # steps in the front edge
+            s += f" | cut(box({x1 - x0}, {2 * d}, 30, at=({(x0 + x1) / 2}, -20, {zc})))"
     else:
         yc = -17 if n[0] == "f" else 107
         s = f"{n} = box({L}, {T}, 44.6, at=({cx}, {yc}, {ZC}))"
@@ -287,7 +299,7 @@ print("CUT (area check, DXF vs 3D)")
 for p in P + WALLS:
     m = re.search(rf"- {p['name']}: .*?vol=([\d.]+)", out); t = T
     f32 = 16 * math.sin(math.pi / 16)
-    a = (p["b"]-p["a"])*(p["v1"]-p["v0"]) - sum(w*h for _,_,w,h in p["r"]) - sum(f32*r*r for *_,r in p["c"]) - NW * NH * len(p.get("n", []))
+    a = (p["b"]-p["a"])*(p["v1"]-p["v0"]) - sum(w*h for _,_,w,h in p["r"]) - sum(f32*r*r for *_,r in p["c"]) - NW * NH * len(p.get("n", [])) - CUTOFF.get(p["name"], 0)
     v = float(m[1]) / t; print(f"  {p['name']:10}{p['b']-p['a']:7.1f} x {p['v1']-p['v0']:5.1f}  diff {v-a:+.2f} mm2"); assert abs(v - a) < 1, p["name"]
 for i, (x, z) in enumerate(WCLIP):   # holes must meet the clips, also after row_t changes
     m = re.search(rf"- wall_clip_{i+1}: .*?bbox=\[([^\]]+)\]\.\.\[([^\]]+)\]", out); lo, hi = (float(m[k].split(",")[2]) for k in (1, 2))

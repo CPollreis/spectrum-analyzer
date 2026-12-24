@@ -123,6 +123,7 @@ Printer: Bambu Lab P1S. Files are in `cad/print/`.
 | `wall_clip` | 16 |
 | `wall_stop`, `wall_latch` | 8 each |
 | `proposed_panel_pin` | 12 |
+| `proposed_screen_bracket`, `proposed_screen_plate`, `proposed_helper_plate` | 1 each. **On hold** until a real screen is measured |
 
 ---
 
@@ -153,18 +154,27 @@ The method is from [this video](https://youtu.be/vpWOu1kNCAI), 12:35 to 13:55. I
 
 ![Fronts, backing and side pieces](../images/enclosure_box.png)
 
+**On hold:** the fronts, backing and block 3 wait until a real screen is measured with both cables in. See [Status](STATUS.md#on-hold-do-the-check-first).
+
 What it is and why: [Enclosure](../design/ENCLOSURE.md#black-acrylic-box-fronts). It is drawn by `cad/riser_cut.py`.
 
 **Cut**
 
 1. Test one `proposed_panel_pin` in scrap 2x6.
-2. Have the shop saw the two fronts from one 24 x 48 in cast sheet (`proposed_skin_fronts.dxf`), and cut the leftover in half.
+2. Have the shop saw the three fronts from one clear 24 x 48 in cast sheet (`proposed_skin_fronts.dxf`), and cut the leftover in half.
 3. Laser one side from each half (`proposed_skin_sides.dxf`).
 4. Cut the backing (`proposed_backing_*.dxf`).
+5. Cut block 3 to 125 mm deep.
+
+**Black layer**
+
+1. Try the black film or paint on a scrap first. Tape it to MDF for a day, and check that no light shows through.
+2. Mask the window on the back of the middle panel: 218.6 x 137.4 mm. Seen from the front, its lower left corner is 368.7 mm from the left edge and 11.8 mm up. **From the back, measure the 368.7 from the right.**
+3. Black out the back of all three fronts and both sides.
 
 **Fit**
 
-1. Put the riser blocks in their final place. Drill their pin holes through the backing boards, so they line up.
+1. Put the riser blocks in their final place. Drill the pin holes in blocks 1, 2, 4 and 5 through the backing boards, so they line up.
 2. Seal and paint the MDF and end blocks. Tape does not hold on bare MDF or dusty wood, so try a taped scrap for a day.
 3. Tape each front to its backing: one 25 mm strip at z = 8 to 33, one 12 mm strip along the bottom edge. Both miss the pins and finger grips.
 4. Tape two black ribbon tabs per panel to the backing, in the cutouts at the top edge.
