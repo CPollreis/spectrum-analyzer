@@ -20,12 +20,12 @@ Two short shielded tails go from the main board (J10, right of the Teensy) throu
 
 | Choice | Why |
 | --- | --- |
-| Through the floor | No connectors in the back panels |
+| Through the floor | No connectors in the back covers |
 | Sockets under bay 5 | Keeps audio away from the supply box, at least 300 mm |
 | Heat shrink over the socket shells | They must not touch each other or any metal |
 | One cable tie for the pair | A pull stops at the grommet, not at the board |
 
-**Floor slot:** 41 x 14.5 mm in `bottom_3`, center x = 975, y = 91, lined by the printed `grommet_io`. Left to right from the front: USB, audio L, audio R.
+**Floor slot:** 41 x 14.5 mm in `bottom_5`, center x = 975, y = 91, lined by the printed `grommet_io`. Left to right from the front: USB, audio L, audio R.
 
 ---
 

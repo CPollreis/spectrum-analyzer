@@ -1,14 +1,14 @@
 # Frame
 
-**Do next:** ask the school lab about its laser: bed size, 6 mm MDF, and outside material. If it says no, use a cutting service.
+**Do next:** print one `top_1` and screw it to one `rib`. The M4 screws must cut a firm thread.
 
-**In short:** a hollow MDF base holds the electronics. Printed ribs split it into 8 bays. The acrylic stands on top between two printed uprights.
+**In short:** a hollow printed base holds the electronics. Printed ribs split it into 8 bays. The acrylic stands on top between two printed uprights.
 
 ![Exploded view of the whole unit](../images/view_exploded.png)
 
 | Jump to | Answers |
 | --- | --- |
-| [Mechanical](#mechanical) | Sizes, coordinates, why MDF and prints |
+| [Mechanical](#mechanical) | Sizes, coordinates, materials |
 | [Electrical](#electrical) | Which board goes where, and the room it has |
 
 ---
@@ -19,8 +19,11 @@
 
 | Choice | Why |
 | --- | --- |
-| 6 mm (1/4 in) MDF, painted black | Flat parts are quick to laser cut |
-| No MDF piece over 480 mm | Fits 2 x 2 ft sheets |
+| 6 mm printed plates, 8 on top and 8 below | Uses filament in hand. No MDF, primer or laser cutting (Caleb, 2026-12-23) |
+| Every plate seam sits on a rib | Each plate is 243 mm or shorter, so it fits the printer |
+| PETG for the ribs, top plates and `bottom_1`, `bottom_2` | They carry the clamped studs, or sit over the warm supply box |
+| PLA for the cool parts | It is in hand. It softens near 55 C, so keep it away from the LED channels and supply |
+| No heat-set inserts | M4 screws cut into 3.5 mm holes, M3 into 2.6 mm holes |
 | Printed ribs, uprights and mounts | Complex shapes, within the 256 mm printer limit |
 
 ### Coordinates used everywhere
@@ -41,7 +44,7 @@
 | Rib opening for cables | y 2 to 62, z 17.5 to 39.5 |
 | Clear floor between ribs | 192 in bays 2 to 7 |
 | LED slots | 16 x 10, at x = 25 + 58k, y = 79.5 |
-| Song screen | x 802.5 to 1045.5 at the front. `bottom_3` is notched 6 mm there, and 12 mm from x = 823.5 to 930. `front_2` and `front_3` stop at its edges |
+| Song screen | x 802.5 to 1045.5 at the front. `bottom_4` and `bottom_5` are notched 6 mm there, and 12 mm from x = 823.5 to 930 |
 
 ### Uprights
 
@@ -53,8 +56,10 @@ Solid black, 7 mm thick beside the acrylic, 2 mm clear of each end.
 
 ### Weight and tipping
 
-- About 36 kg, plus 3 kg for the back wall (estimate).
-- It tips forward at about 15 degrees, or with a 5.7 kg pull at the top. That is from before the back wall was added.
+- **About 43 kg in total** (estimate): acrylic rows 26.5, prints 4.8, supply, electronics and screen 4.8, steel 4.4, riser and black box 2.9.
+- About 37 kg of that is carried by the frame when it is lifted.
+- **Strength, calculated, not tested:** with the lifting load doubled, the plate screws press on the PETG at about 11 MPa and the ribs see under 2 MPa. PETG is good for roughly 45 MPa.
+- It tips forward at about 15 degrees, or with a 5.7 kg pull at the top. That is from an older, lighter version.
 - **So:** two anti-tip straps go to the wall before it is left standing.
 
 ---
@@ -86,7 +91,7 @@ Solid black, 7 mm thick beside the acrylic, 2 mm clear of each end.
 
 ### Reach the fuses
 
-Unscrew a back panel (8 screws). No wires are fixed to the panels.
+Unscrew that bay's back cover (4 screws). No wires are fixed to the covers.
 
 ---
 

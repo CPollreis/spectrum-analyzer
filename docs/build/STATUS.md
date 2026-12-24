@@ -1,6 +1,6 @@
 # Status
 
-**Do next:** print `cad/print/slot_jig.stl` and `cad/print/slot_jig_wall.stl`. They are for the [printed fit check](CUTTING_AND_PRINTING.md#1-printed-fit-check).
+**Do next:** in PLA, print `cad/print/slot_jig.stl` and `cad/print/slot_jig_wall.stl`. They are for the [printed fit check](CUTTING_AND_PRINTING.md#1-printed-fit-check).
 
 Updated 2026-12-23.
 
@@ -14,9 +14,8 @@ Updated 2026-12-23.
 ## To do, in order
 
 - [ ] Printed fit check
-- [ ] Laser coupon
 - [ ] Order the boards
-- [ ] Cut the MDF and print the rest
+- [ ] Print the rest, in the [right filament](CUTTING_AND_PRINTING.md#2-choose-the-filament)
 - [ ] Test the boards, then [assemble](ASSEMBLY.md)
 
 The FFT code can start any time: [FFT plan](../../firmware/FFT_PLAN.md).
@@ -27,19 +26,19 @@ The FFT code can start any time: [FFT plan](../../firmware/FFT_PLAN.md).
 
 | Before you cut | Do this |
 | --- | --- |
-| Any MDF | Ask the school lab about bed size, 6 mm MDF and outside material |
-| `sheet_1` (top plates) | Pass the printed fit check and the coupon |
-| `sheet_2` | Pass real cables through both [printed grommets](CUTTING_AND_PRINTING.md#test-the-grommets) |
+| `proposed_skin_sides` (laser) | Ask the school lab about bed size and outside material |
 | Anything in the [song screen list](#waiting-for-the-song-screen) | Measure a real screen with both cables plugged in. Test the ribbon fold |
-| Black box backing (`proposed_backing_1`, `proposed_backing_2`) | Also test one panel pin in scrap 2x6 |
-| Any black box acrylic | Try the black film or paint and the tape on a scrap |
+| Any black box acrylic | Test one panel pin in scrap 2x6. Try the tape on a scrap |
 | Supply box | Dry-fit the real parts |
 
 **Printing and buying**
 
 | Before you | Do this |
 | --- | --- |
-| Print all LED channels | Pass the printed fit check |
+| Print all LED channels or top plates | Pass the printed fit check |
+| Print more than one rib or plate | Test M4 and M3 screws in the first rib |
+| Print `bottom_4`, `bottom_5` | Pass real cables through both [printed grommets](CUTTING_AND_PRINTING.md#test-the-grommets), and measure a real screen |
+| Print the whole back wall in PLA | Try two tiles, and check their heat at the first full light test |
 | Print all wall clips, stops and latches | [Try one of each](CUTTING_AND_PRINTING.md#try-one-first) |
 | Order the main board | Have a person review rev C (C7 moved, screen connector J14) |
 | Order boards | Do the [order checks](../../hardware/README.md#1-order) |
@@ -58,19 +57,16 @@ The FFT code can start any time: [FFT plan](../../firmware/FFT_PLAN.md).
 
 | Kind | Files or parts |
 | --- | --- |
-| MDF | `bottom_3`, `front_2`, `front_3`, `proposed_backing_1`, `proposed_backing_2` |
-| Sheets that contain them | `sheet_2` (`bottom_3`, `front_2`) and `sheet_3` (`front_3`) |
-| Acrylic | `proposed_skin_fronts` and the window in the black layer |
+| Acrylic | `proposed_skin_fronts`, with the screen hole in the middle one |
 | Wood | Riser block 3, and the pin holes in every block |
-| Prints | `proposed_screen_bracket`, `proposed_screen_plate`, `proposed_helper_plate` |
+| Prints | `bottom_4`, `bottom_5`, `proposed_screen_bracket`, `proposed_screen_plate`, `proposed_helper_plate` |
 
 ### Not affected by the screen
 
 The other checks on this page still apply.
 
-- **Cut:** `sheet_1`, `backwall_1`, `backwall_2`, `proposed_skin_sides`, and riser blocks 1, 2, 4 and 5 without pin holes.
-- **Cut from their own files, not from the sheets:** `bottom_1`, `bottom_2`, `bottom_4`, `bottom_5`, `front_1`, `front_4` and `back_1` to `back_4`.
-- **Print:** everything except the three screen parts.
+- **Cut:** `proposed_skin_sides`, and riser blocks 1, 2, 4 and 5 without pin holes.
+- **Print:** everything except the parts in the table above.
 
 ## Open questions
 
@@ -95,7 +91,9 @@ The other checks on this page still apply.
 | Controller | No brightness knob (2026-12-21). No Program button (2026-12-22) |
 | Acrylic | 9 mm thick, no more measuring (2026-12-23) |
 | Frame | All cables go through the floor. No I/O plate (2026-12-22) |
-| Controller | The microSD card is reached from the front, behind the song screen. This replaces the opening in `front_3` (2026-12-23) |
+| Controller | The microSD card is reached from the front, behind the song screen. (2026-12-23) |
+| Frame | All printed, no MDF and no heat-set inserts, to cut cost. Hidden parts white, translucent or PLA, visible parts black (2026-12-23) |
+| Power | The Mean Well supply stays (2026-12-23) |
 | Enclosure | Black back wall, 2x6 riser, black acrylic box (2026-12-22) |
-| Enclosure | A 10.1 in song screen in the middle of the front, behind clear acrylic blacked out from behind (2026-12-23) |
+| Enclosure | A 10.1 in song screen in the middle of the front, level with the front, in a hole cut in solid black acrylic. Replaces clear acrylic painted from behind (2026-12-23) |
 | Testing | A printed fit check replaces the one-bay mock-up (2026-12-23) |

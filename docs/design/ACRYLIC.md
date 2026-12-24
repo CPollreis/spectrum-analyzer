@@ -29,19 +29,21 @@ This topic is mechanical only. The light comes from the [LEDs](LEDS.md).
 From bottom to top, on each stud:
 
 1. Nut and washer under the top plate.
-2. Row 1, then a washer and a thin 4 mm nut.
-3. A 2 mm printed lock ring, which fills the rest of that gap.
+2. Row 1, then a 0.8 mm printed washer (`nut_shim`) and a plain 6.5 mm nut.
+3. A printed `lock_sleeve` round that nut, 7.6 mm tall. Row 2 rests on it.
 4. Rows 2 to 20, with a 7.6 mm printed spacer in each of the other 18 gaps.
-5. Washer and dome nut.
+5. Washer, plain nut and a printed `nut_cap`.
 
 | Choice | Why |
 | --- | --- |
 | 7.6 mm spacers | With 9 mm rows they give a 16.6 mm row pitch, close to the 16.53 mm LED pitch |
 | Studs behind the front | The front face stays clear |
 | 2 mm gap at each end | The acrylic can grow when warm |
-| Dome nuts on 360 mm studs | The stud top sits 336 mm above the top plate, which leaves the right length for a dome nut |
+| Plain nuts and printed caps | One pack of 100 nuts covers all 93. No thin or dome nuts to buy |
+| Nut 6.5 mm tall at most (DIN 934) | ISO 4032 nuts are 6.8 mm and would lift row 2 |
+| Stud top 336 mm above the top plate | It just fits inside the cap |
 
-Spacers and lock rings follow `row_t` in `cad/common.sculta`. The build was checked from 8.7 to 9.3 mm.
+Spacers and lock sleeves follow `row_t` in `cad/common.sculta`. The build was checked from 8.7 to 9.3 mm.
 
 ### The front finish
 

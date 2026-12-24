@@ -24,7 +24,7 @@ In the riser space under bays 1 and 2, between riser blocks 1 and 2, 15 mm from 
 
 | Choice | Why |
 | --- | --- |
-| Outside the frame | No mains wiring goes inside the MDF and printed frame |
+| Outside the frame | No mains wiring goes inside the printed frame |
 | Right under the frame | The 5 V run is well under 1 m, so little voltage is lost |
 | Power enters through the floor of bay 4 | The frame unplugs from below, and no connectors show at the back |
 
@@ -72,7 +72,7 @@ The gap to the frame is about 23 mm, so the lid only comes off with the box out.
 
 | Cable | Route |
 | --- | --- |
-| Floor slot | 16 x 41 mm in `bottom_3`, center x = 858, y = 33, lined by the printed `grommet`. Wires front to back: B GND, B 5 V, feed 5 V, feed GND, A GND, A 5 V |
+| Floor slot | 16 x 41 mm in `bottom_4`, center x = 858, y = 33, lined by the printed `grommet`. Wires front to back: B GND, B 5 V, feed 5 V, feed GND, A GND, A 5 V |
 | Tails | About 200 mm below the floor, ending in loose plugs on the shelf between blocks 2 and 3. Reach them from behind |
 | Trunk A, bays 1 to 4 | Above the rear edge of the boards, from bay 4 to bay 1 |
 | Trunk B, bays 5 to 8 | Over the front of the main board in a printed channel held by the ribs, then to the rear in bay 6 |

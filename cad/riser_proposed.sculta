@@ -16,7 +16,7 @@ riser_pad_2 = f_pad(445.5) | mat("riser_pad_2", color=(0.2, 0.2, 0.22), roughnes
 riser_pad_3 = box(38, 115, 3, at=(909.5, 52.5, 0), z0=rs) | add(box(38, 115, 3, at=(909.5, 52.5, 0), z0=-3)) | mat("riser_pad_3", color=(0.2, 0.2, 0.22), roughness=0.6)
 riser_pad_4 = f_pad(1373.5) | mat("riser_pad_4", color=(0.2, 0.2, 0.22), roughness=0.6)
 riser_pad_5 = f_pad(1838) | mat("riser_pad_5", color=(0.2, 0.2, 0.22), roughness=0.6)
-# The front boards are the backing of the press-fit panels in skin_proposed.sculta. 8 mm holes, 25 deep, in the blocks take their pins.
+# The front panels sit on printed pin plates, drawn in skin_proposed.sculta. 8 mm holes, 25 deep, in the blocks take their pins.
 shelf = box(1900, 260, 50, at=(924, 45, 0), z0=rs - 50) | mat("shelf", color=(0.93, 0.93, 0.91), roughness=0.6)
 wall_back = box(1980, 10, 700, at=(924, wallp + 5, 0), z0=-250) | mat("wall_back", color=(0.8, 0.8, 0.76), roughness=0.6)
 # Layout E (hw): supply label up, pushed left, terminals facing right. Mains runs along the back strip, 5 V along the right end, divider between.

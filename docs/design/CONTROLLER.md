@@ -53,7 +53,7 @@ The main board (128 x 84 mm) sits on a printed tray in bay 5, on 5 mm standoffs.
 3. The extension runs along the shelf, behind the supply box, to a socket clipped to the back of block 1. The socket faces the left end.
 
 - The run is about 1.1 m, so buy a 1.5 m extension.
-- **Tight spot:** only 13 mm is free between the plug and the back panel, and the cable must turn sideways. Check the real cable, or use a side-angled plug.
+- **Tight spot:** only 13 mm is free between the plug and the back cover, and the cable must turn sideways. Check the real cable, or use a side-angled plug.
 
 ---
 

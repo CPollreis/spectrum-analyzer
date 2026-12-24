@@ -37,7 +37,7 @@ Each topic has the same sections: **Mechanical, Electrical, Firmware**. A sectio
 | [Controller](docs/design/CONTROLLER.md) | [Mounting, data cables](docs/design/CONTROLLER.md#mechanical) | [Board power, buffers](docs/design/CONTROLLER.md#electrical) | [Pins, timing](docs/design/CONTROLLER.md#firmware) |
 | [Acrylic](docs/design/ACRYLIC.md) | [Rows, studs, finish](docs/design/ACRYLIC.md#mechanical) | | |
 | [Frame](docs/design/FRAME.md) | [Base, ribs, coordinates](docs/design/FRAME.md#mechanical) | [Where boards sit](docs/design/FRAME.md#electrical) | |
-| [Enclosure](docs/design/ENCLOSURE.md) | [Back wall, riser, black box](docs/design/ENCLOSURE.md#mechanical) | [Air flow](docs/design/ENCLOSURE.md#electrical) | |
+| [Enclosure](docs/design/ENCLOSURE.md) | [Back wall, riser, black box](docs/design/ENCLOSURE.md#mechanical), [why the screen is flush](docs/design/FRONT_PANEL.md) | [Air flow](docs/design/ENCLOSURE.md#electrical) | |
 
 ## Build: pick a job
 

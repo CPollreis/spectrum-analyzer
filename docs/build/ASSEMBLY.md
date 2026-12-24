@@ -26,11 +26,11 @@
 
 ![Seven ribs going onto the bottom plates](../images/build_ribs.png)
 
-**You need:** 5 bottom plates, 7 ribs, 42x M4 x 12 flat-head
+**You need:** 8 bottom plates, 7 ribs, 42x M4 x 12 flat-head
 
-1. Lay out `bottom_1` to `bottom_5` in order, left to right.
-2. Stand ribs 1, 3, 5 and 7 across the seams. Ribs 2, 4 and 6 go between them.
-3. Screw up from below, 6 screws per rib.
+1. Lay out `bottom_1` to `bottom_8` in order, left to right.
+2. Stand one rib across each seam.
+3. Screw up from below, 6 screws per rib, 3 in each plate. The screws cut their own thread: drive them slowly and stop when snug.
 
 ### 2. Fit the tray and the two grommets
 
@@ -133,9 +133,9 @@ How to make each splice: [Splices](../design/POWER.md#splices).
 
 ![Stop and latch at the back edge of a top plate](../images/build_latches.png)
 
-**You need:** 8 stops with M3 x 12 flat-head and inserts, 8 latches with M3 x 16 flat-head, washers and lock nuts
+**You need:** 8 stops with M3 x 12 flat-head, 8 latches with M3 x 16 flat-head, washers and lock nuts
 
-1. Stop: screw up through the top plate into its insert.
+1. Stop: screw up through the top plate into the stop.
 2. Latch: screw up through the top plate, then washer and lock nut on top. The arm should turn stiffly.
 
 ---
@@ -191,24 +191,25 @@ The 7 studs just right of a rib need a slim 13 mm spanner from the side.
 
 ![Row 1 going down over the studs](../images/build_row1.png)
 
-**You need:** 1 row, 31 washers, 31 thin nuts, 31 lock rings
+**You need:** 1 row, 31 plain nuts, 31 `nut_shim`, 31 `lock_sleeve`
 
 1. Carry the row on edge or on a plank, **never flat by its ends**.
-2. Lower it over the studs. Add a washer and thin nut to each.
+2. Lower it over the studs. Add a printed washer and a nut to each.
 3. Hold the lower nut and tighten to about 1 Nm.
-4. Put a lock ring on each.
+4. Wait a day and tighten again, because PETG settles under load.
+5. Drop a lock sleeve over each nut. No nut may stick out above its sleeve.
 
 ### 17. Add rows 2 to 20
 
 ![A spacer on every stud, then the next row](../images/build_rows.png)
 
-**You need:** 19 rows, 558 spacers, 31 washers, 31 dome nuts
+**You need:** 19 rows, 558 spacers, 31 washers, 31 plain nuts, 31 `nut_cap`
 
-1. Row 2 goes straight onto the lock rings.
+1. Row 2 goes straight onto the lock sleeves.
 2. Then a spacer on every stud, then the next row. Repeat to row 20. Keep the rows centered between the uprights.
-3. Finish with washers and dome nuts, about 1 Nm, from the middle out.
+3. Finish with washers and nuts, about 1 Nm, from the middle out. Then push on the caps.
 
-![Dome nuts on top, anti-tip straps on studs 8 and 24](../images/build_top_nuts.png)
+![Nuts and caps on top, anti-tip straps on studs 8 and 24](../images/build_top_nuts.png)
 
 On the 8th and 24th stud from the left (x = 460 and 1388), use an anti-tip strap in place of the washer.
 
@@ -262,20 +263,19 @@ Do steps 18 to 20 for each column.
 
 ## Close the back
 
-### 21. Fit the back panels and front strips
+### 21. Fit the back covers
 
-![Back panel and printed cover going onto the back](../images/build_panels.png)
+![Printed covers going onto the back](../images/build_panels.png)
 
-**You need:** 4 back panels, 8 covers, 32x M3 x 16 button-head, 4 front strips, 1 mm foam tape
+**You need:** 8 covers, 32x M3 x 10 button-head
 
-1. Hold a cover over its back panel. One screw holds both.
-2. Fit the front strips.
+1. Hold each cover between the plates and drive its 4 screws. Stop when snug.
 
 ### 22. Snap on the back wall
 
 ![Back wall pushing on, shown see-through](../images/build_back_wall.png)
 
-**You need:** 2 back wall pieces with 16 clips fitted
+**You need:** 2 back wall halves (8 tiles each, held by `wall_joiner` clips) with 16 clips fitted
 
 1. Turn every latch so its arm points back.
 2. Push the wall straight on until the clips snap onto the spacers.
@@ -331,10 +331,12 @@ Do steps 18 to 20 for each column.
 
 ![Side pieces and front panels going on](../images/build_black_box.png)
 
-**You need:** 3 fronts on their backing, 2 side pieces, 12 pins, tape
+**You need:** 3 fronts with their pin plates and pads, 2 side pieces, 12 pins, tape
 
 1. Tape on the side pieces.
-2. Push the front pins into the holes in the blocks.
+2. Push the pins of the left and right fronts into the holes in the blocks.
+3. Hold the middle front by both ends, never by the thin strips at the screen. Guide it over the screen and check the 1 mm gap all round before pushing its pins in.
+4. If the gap is uneven, take the panel off and move the screen: sideways in its trough, or up and down at the plate screws.
 
 ---
 
@@ -342,7 +344,7 @@ Do steps 18 to 20 for each column.
 
 | To reach | Do this |
 | --- | --- |
-| Bay fuses | Remove that back panel (8 screws, which also hold two printed covers). Use a short screwdriver on the shelf |
+| Bay fuses | Remove that bay's cover (4 screws). Use a short screwdriver on the shelf |
 | Back wall | Turn its four latches so the arms point back, then pull it straight back. It must come off before any LED channel |
 | An LED channel | Take off the back wall and unplug the joint. Pull the upper half straight back, then the lower half, leaning it back to lift out the tail and wire loop |
 | Trunk channel, base still open | Cut its two ties and pull out the trunk B wires. Slide it toward the back, then toward bay 6 until its left end clears rib 4, and lift that end out |
@@ -362,14 +364,14 @@ Printed parts are counted in [CUTTING_AND_PRINTING.md](CUTTING_AND_PRINTING.md#h
 | --- | --- |
 | Studs | 31x M8, 360 mm |
 | Under the top plate, per stud | Nut and washer |
-| On row 1, per stud | Washer and thin nut (4 mm) |
-| On top, per stud | Washer and dome nut |
+| On row 1, per stud | Printed washer, nut and printed sleeve |
+| On top, per stud | Washer, nut and printed cap |
 
 **Frame**
 
 | Where | Parts |
 | --- | --- |
-| Ribs and uprights | 96x M4 x 12 flat-head and M4 heat-set inserts (6 per side of each rib, 3 per ledge on the uprights) |
+| Ribs and uprights | 96x M4 x 12 flat-head, no inserts (6 per side of each rib, 3 per ledge on the uprights) |
 | Boards | 36x M3 x 16 flat-head and nuts: 32 up through the floor for the bay boards, 4 up through the tray |
 | Grommets | 4x M3 x 16 flat-head and nuts, up through the floor |
 | Tray | 4x M3 x 12 flat-head and nuts |
@@ -379,9 +381,9 @@ Printed parts are counted in [CUTTING_AND_PRINTING.md](CUTTING_AND_PRINTING.md#h
 
 | Where | Parts |
 | --- | --- |
-| Back panels and covers | 32x M3 x 16 button-head, no washers, and inserts |
-| Wall clips | 16x M3 x 12 button-head, washers and heat-set inserts |
-| Wall stops | 8x M3 x 12 flat-head and inserts |
+| Back covers | 32x M3 x 10 button-head, no washers |
+| Wall clips | 16x M3 x 10 button-head and washers |
+| Wall stops | 8x M3 x 12 flat-head |
 | Wall latches | 8x M3 x 16 flat-head, washers and lock nuts |
 | Screen bracket and helper plate | 5x 4 mm steel wood screws, 3 flat-head for the bracket. The magnets need steel heads |
 | Screen plate | 4x M2.5 screws. Measure the thread depth on the real screen before choosing their length. Also 2x 10 x 3 mm magnets |
@@ -397,7 +399,7 @@ Printed parts are counted in [CUTTING_AND_PRINTING.md](CUTTING_AND_PRINTING.md#h
 
 **Handling and tape**
 - 2x furniture anti-tip straps with an 8 mm hole, 2x webbing lifting straps, 8x stick-on rubber feet about 10 mm tall.
-- 1 mm foam double-sided tape, 25 and 12 mm wide, for the black acrylic and front strips.
+- 1 mm foam double-sided tape, 25 and 12 mm wide, for the black acrylic.
 - 1 mm removable mounting tape, for the 6 pads on the uprights.
 
 ---
